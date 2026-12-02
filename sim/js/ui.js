@@ -167,8 +167,11 @@
 
   // ---------------- event stream ----------------
   const evList = $('#evList');
+  let alarmsOnly = true;   // most visitors want the warnings, not every track-in
+  const isAlarm = e => e.level === 'warn' || e.level === 'error' || e.type === 'alarm' || e.type === 'ooc' || e.type === 'hold' || e.sys === 'SIM';
   function addEvent(e) {
     if (!evFilter[e.sys]) return;
+    if (alarmsOnly && !isAlarm(e)) return;
     const li = el('li', { class: e.level || '' });
     li.innerHTML = `<span class="tt">${fmtT(e.t)}</span><span class="sy" style="color:${SYS_COLOR[e.sys]}">${e.sys}</span><span class="ms"></span>`;
     li.lastChild.textContent = e.msg;
@@ -190,6 +193,8 @@
     activeTab = t;
     document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
     document.querySelectorAll('.tab').forEach(d => d.classList.toggle('on', d.id === 'tab-' + t));
+    const tb = document.querySelector(`#tabs button[data-tab="${t}"]`);
+    $('#tabWho').textContent = tb ? tb.title : '';
     if (location.hash.slice(1) !== t) history.replaceState(null, '', '#' + t);  // deep-linkable tabs
   }
   $('#tabs').addEventListener('click', e => { if (e.target.dataset.tab) { showTab(e.target.dataset.tab); renderPanel(true); } });
@@ -561,6 +566,20 @@
   $('#r2r').onchange = e => { sim.state.r2r = e.target.checked; addEvent({ t: sim.state.t, sys: 'SIM', msg: `R2R control ${e.target.checked ? 'ENABLED' : 'DISABLED'}`, level: 'warn' }); };
   $('#autoHold').onchange = e => { sim.state.autoHold = e.target.checked; };
   $('#btnReset').onclick = () => newSim();
+  // Expert controls live behind ⚙ Advanced; a scenario link that uses them opens it.
+  const setAdv = on => {
+    $('#advanced').hidden = !on; $('#btnAdv').setAttribute('aria-expanded', String(on)); $('#btnAdv').classList.toggle('on', on);
+    try { localStorage.setItem('fabsim.adv', on ? '1' : '0'); } catch (_) { /* storage blocked */ }
+  };
+  $('#btnAdv').onclick = () => setAdv($('#advanced').hidden);
+  {
+    let saved = null; try { saved = localStorage.getItem('fabsim.adv'); } catch (_) { saved = null; }
+    setAdv(['fault', 'r2r', 'autoHold'].some(k => Q.has(k)) || saved === '1');
+  }
+  $('#evAlarms').onchange = e => {
+    alarmsOnly = e.target.checked; evList.innerHTML = '';
+    sim.state.events.slice(-120).forEach(ev => { if (ev.sys !== 'SIM' || !document.body.classList.contains('blind')) addEvent(ev); });
+  };
   const openFloor = (sel) => FabFloorUI.open({
     select: sel || null,
     getState: () => sim.state,
@@ -596,6 +615,7 @@
   if (Q.get('r2r') === '0' || Q.get('r2r') === 'off') $('#r2r').checked = false;
   if (Q.get('autoHold') === '0' || Q.get('autoHold') === 'off') $('#autoHold').checked = false;
   buildFlow(); buildFilters(); newSim(); renderLearn();
+  { const tb = document.querySelector('#tabs button.on'); $('#tabWho').textContent = tb ? tb.title : ''; }
   addEventListener('hashchange', () => { showTab(location.hash.slice(1)); renderPanel(true); });
   if (location.hash) showTab(location.hash.slice(1));
 

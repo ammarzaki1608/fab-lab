@@ -285,3 +285,22 @@ body.blind #faultsActive, body.blind #faultSel, body.blind #btnFault, body.blind
   body.incident-open .incident{top:auto;left:0;width:auto;max-height:58vh;border-left:none;border-top:1px solid var(--line);box-shadow:0 -12px 30px rgba(0,0,0,.35)}
   .welcome-opts{grid-template-columns:1fr}
 }
+
+/* ---------- fab floor on small screens: floor on top, details below ---------- */
+@media (max-width:760px){
+  .floor-bar{flex-wrap:wrap;gap:8px;padding:8px 10px}
+  .floor-bar > .muted:not(label){display:none}
+  .floor-body{flex-direction:column}
+  .floor-canvas{flex:0 0 auto;height:56vh;width:100%}
+  .floor-side{flex:1 1 auto;width:auto;border-left:none;border-top:1px solid var(--line)}
+  .floor-guide{top:56px;left:8px;right:8px;transform:none;width:auto;max-height:calc(100vh - 72px);overflow:auto}
+}
+
+/* ---------- calmer dashboard ---------- */
+.advanced{display:contents}
+.advanced[hidden]{display:none}
+#btnAdv.on{background:#22303f;border-color:#4a6b8a}
+.tab-who{margin:0;padding:7px 14px;font-size:12px;color:#9fb0c4;border-bottom:1px solid var(--line);background:#111821}
+.panel .tab-who{flex:0 0 auto}
+.ev-alarms{display:flex;gap:5px;align-items:center;font-size:11.5px}
+#evList:empty::before{content:'No alarms yet. A quiet fab is a healthy fab — untick "alarms only" to see every event.';display:block;padding:12px;color:var(--mut);font-size:12px}
