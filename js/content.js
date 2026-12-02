@@ -12,6 +12,7 @@
       lessons: [
         {
           id: 'what-a-fab-does', title: 'What a fab actually does', figure: 'layers',
+          job: { role: 'Process integration engineer', does: 'Owns the whole stack of layers end to end: decides how the steps fit together, and is who the step owners call when a change in one step breaks another.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'A chip is built, not printed',
@@ -35,6 +36,7 @@
         },
         {
           id: 'wafers-lots-foups', title: 'Wafers, dies and lots', figure: 'foup',
+          job: { role: 'Production supervisor', does: 'Runs a shift on the fab floor: knows where every lot is, which ones are late or on hold, and keeps the FOUPs moving.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'The unit of work is a lot, not a wafer',
@@ -58,6 +60,7 @@
         },
         {
           id: 'six-hours-weeks', title: 'Six hours of work, weeks of waiting', figure: 'pile',
+          job: { role: 'Industrial engineer', does: 'Models capacity, WIP and cycle time, finds the bottleneck tool, and argues for where the next tool should go.' },
           steps: [
             {
               tag: 'DATA', head: 'Add up the actual process times',
@@ -88,6 +91,7 @@
       lessons: [
         {
           id: 'oxidation', title: 'Oxidation: growing glass', figure: 'layers',
+          job: { role: 'Diffusion process engineer', does: 'Owns the furnaces: watches oxide thickness on SPC, qualifies recipe changes, and decides what happens to lots held for thickness.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'You cannot deposit this layer — you grow it',
@@ -115,6 +119,7 @@
         },
         {
           id: 'lithography', title: 'Lithography: drawing the pattern', figure: 'wafer',
+          job: { role: 'Lithography process engineer', does: 'Tunes dose and focus, owns the CD and overlay control charts, and looks after the run-to-run loop that adjusts the scanner.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Light through a mask, into a resist',
@@ -138,6 +143,7 @@
         },
         {
           id: 'etch', title: 'Etch: cutting the stencil', figure: 'twins',
+          job: { role: 'Etch process and equipment engineers', does: 'The process engineer owns the final gate length; the equipment engineer schedules chamber cleans (PMs) and matches chamber A to chamber B after each one.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Plasma removes what the resist does not protect',
@@ -164,6 +170,7 @@
         },
         {
           id: 'implant-anneal', title: 'Implant and anneal: doping', figure: 'flow',
+          job: { role: 'Implant and thermal process engineer', does: 'Watches dose and sheet resistance, and requalifies the implanter after any beam or source work.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Fire ions into the silicon',
@@ -185,6 +192,7 @@
         },
         {
           id: 'deposit-polish', title: 'Deposition and polish', figure: 'layers',
+          job: { role: 'Thin films and CMP process engineer', does: 'Owns film thickness and polish rate, schedules pad changes, and chases particles and scratches with the defect team.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Build up, then flatten',
@@ -206,6 +214,7 @@
         },
         {
           id: 'sort-test', title: 'Wafer sort: the verdict', figure: 'wafer',
+          job: { role: 'Product and test engineers', does: 'Own the sort program and the bin definitions, and read the wafer maps that come off the prober every day.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Two electrical tests, two different questions',
@@ -244,6 +253,7 @@
       lessons: [
         {
           id: 'mes', title: 'MES: the system of record', figure: 'flow',
+          job: { role: 'MES and automation engineer', does: 'Maintains routes, dispatch rules and hold logic in the MES. When it is down, the whole fab stops.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'One system owns "where is everything"',
@@ -266,6 +276,7 @@
         },
         {
           id: 'fdc', title: 'FDC: watching the machine, not the wafer', figure: 'chart',
+          job: { role: 'Equipment engineer', does: 'Sets up the sensor models and alarm limits for each chamber, and is the person paged when a tool alarms.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Sensors, every run, every second',
@@ -289,6 +300,7 @@
         },
         {
           id: 'spc', title: 'SPC: is the process in control?', figure: 'chart',
+          job: { role: 'Process engineer', does: 'Owns the control charts for their steps, sets the baseline limits, and signs the disposition of lots that go out of control.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Plot the measurement, draw the limits',
@@ -313,6 +325,7 @@
         },
         {
           id: 'r2r', title: 'R2R: closing the loop', figure: 'chart',
+          job: { role: 'APC engineer', does: 'Builds and tunes the run-to-run controllers, and watches the size of each correction for signs that a tool is wearing out.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Measure the last lot, adjust the next',
@@ -347,6 +360,7 @@
       lessons: [
         {
           id: 'what-yield-is', title: 'What yield is', figure: 'wafer',
+          job: { role: 'Yield engineer', does: 'Owns the yield number for a product: reports it every day and works down the Pareto of what is losing dies.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Yield is a fraction of dies, not of wafers',
@@ -368,6 +382,7 @@
         },
         {
           id: 'wafer-maps', title: 'Wafer maps: the shape is the clue', figure: 'wafer',
+          job: { role: 'Yield engineer', does: 'Classifies wafer-map patterns, more and more with machine learning, and ties each pattern to the step that causes it.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'A map is a picture of a cause',
@@ -396,6 +411,7 @@
         },
         {
           id: 'chamber-matching', title: 'Chamber matching: naming the tool', figure: 'twins',
+          job: { role: 'Equipment engineer', does: 'Qualifies chambers after maintenance and keeps twins matched. A chamber that will not match is taken out of service.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'A yield number is useless without "on which tool"',
@@ -425,6 +441,7 @@
       lessons: [
         {
           id: 'find-the-fault', title: 'Find the fault from the data', figure: 'chart',
+          job: { role: 'Yield engineer, with process and equipment engineers', does: 'Leads the investigation when yield drops — which parameter, which step, which tool, since when — then hands the fix to the tool owner.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Work backwards, one system at a time',
@@ -446,12 +463,13 @@
             {
               tag: 'TRY', head: 'Do it yourself',
               go: {"label": "Open the app and inject something blind", "hint": "Fault dropdown, any fault. Work the four questions before you read what you picked.", "fault": "etchSeason", "speed": 7, "tab": "chambers", "floor": true, "sel": "ETCH-03A"},
-              body: ['In fab-sim, do not look at the fault dropdown. Inject a fault, then work the four questions: press the fault only when you are ready to check yourself. That loop — symptom, split, confirm — is the actual job.'],
+              body: ['In fab-sim, do not look at the fault dropdown. Inject a fault, then work the four questions: press the fault only when you are ready to check yourself. That loop — symptom, split, confirm — is the actual job.', 'Want it guided? <a href="sim/index.html?incident">Solve an incident</a> walks you through the same questions on three real cases, one tab at a time.'],
             },
           ],
         },
         {
           id: 'why-both', title: 'Why a fab needs both FDC and SPC', figure: 'chart',
+          job: { role: 'Process control engineer', does: 'Decides what each data system watches and how tightly, so the fab catches problems early without drowning in alarms.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Cause versus effect, hours apart',
@@ -484,6 +502,7 @@
       lessons: [
         {
           id: 'test-phases', title: 'Six phases, six different jobs', figure: 'phases',
+          job: { role: 'Test and product engineers', does: 'Graduate roles often start in bring-up and characterisation; production test roles own the program through high-volume manufacturing.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'A product has a life, not a step',
@@ -506,6 +525,7 @@
         },
         {
           id: 'test-program', title: 'A test program is a program', figure: 'tester',
+          job: { role: 'Test engineer', does: 'Writes and debugs the test program, orders the tests, and cuts test time without letting bad parts through.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'A probe card touches 5 dies at once',
@@ -531,6 +551,7 @@
         },
         {
           id: 'first-silicon', title: 'First silicon: the job is to find the bug', figure: 'shmoo',
+          job: { role: 'Product and validation engineers', does: 'Bring up first silicon on the bench and the tester, sweep shmoo plots, and set the guardbands production will use.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Nothing is known yet, so nothing can be assumed',
@@ -552,6 +573,7 @@
         },
         {
           id: 'test-data', title: 'Every die is a row', figure: 'wafer',
+          job: { role: 'Yield data and analytics engineer', does: 'Parses STDF from the testers, joins it to fab history, and builds the tables and dashboards everyone else reads.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'Sort output is a table, not a picture',
@@ -574,6 +596,7 @@
         },
         {
           id: 'memory-test', title: 'Memory sort: test every cell, then repair', figure: 'wafer',
+          job: { role: 'Memory test engineer', does: 'Owns the march patterns and retention tests, the repair analysis, and the trend of spare rows and columns used per die.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'A memory die is billions of identical cells',
@@ -597,6 +620,7 @@
         },
         {
           id: 'ai-in-test', title: 'Where AI helps, and where it lies', figure: 'chart',
+          job: { role: 'Data scientist in test or yield', does: 'Builds wafer-map classifiers, anomaly detection and adaptive-test models, and has to show the test team they do not let escapes through.' },
           steps: [
             {
               tag: 'DATA', head: 'Four things ML genuinely does here',

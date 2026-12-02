@@ -16,7 +16,7 @@
   const fmtT = t => { const d = Math.floor(t / 1440), m = t % 1440; return `D${d + 1} ${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 
   let sim, playing = true, acc = 0, selStep = 'LITHO', selLot = null, selWafer = 0, yieldLot = null, mapMode = 'bin', activeTab = 'step';
-  let packets = [], lastPanel = 0;
+  let packets = [], lastPanel = 0, muted = false;   // muted: fast-forward without animating every event
   const evFilter = { MES: true, FDC: true, SPC: true, R2R: true, YMS: true, SIM: true };
 
   // ---------------- flow diagram ----------------
@@ -153,13 +153,16 @@
     const holds = S.lots.filter(l => l.status === 'hold').length;
     const yc = y => y == null ? '' : y > 0.95 ? 'good' : y > 0.85 ? 'warn' : 'bad';
     const k = [
-      ['Sim clock', fmtT(S.t), ''], ['WIP lots', wip, ''], ['On hold', holds, holds ? 'bad' : ''], ['Lots sorted', done, ''],
-      ['Last lot yield', last ? (last.yield * 100).toFixed(1) + '%' : '—', yc(last && last.yield)],
-      ['Yield (last 10)', y10 != null ? (y10 * 100).toFixed(1) + '%' : '—', yc(y10)],
-      ['SPC OOC / FDC alarms', `${ooc} / ${fdc}`, ooc + fdc ? 'warn' : ''],
-      ['Cycle time', ct ? (ct / 60).toFixed(1) + ' h' : '—', ''],
+      ['Sim clock', fmtT(S.t), '', 'day and time in the fab'],
+      ['WIP lots', wip, '', 'lots inside the fab now'],
+      ['On hold', holds, holds ? 'bad' : '', 'lots stopped for an engineer'],
+      ['Lots sorted', done, '', 'lots finished and tested'],
+      ['Last lot yield', last ? (last.yield * 100).toFixed(1) + '%' : '—', yc(last && last.yield), 'good dies, newest lot'],
+      ['Yield (last 10)', y10 != null ? (y10 * 100).toFixed(1) + '%' : '—', yc(y10), 'the number managers watch'],
+      ['SPC OOC / FDC alarms', `${ooc} / ${fdc}`, ooc + fdc ? 'warn' : '', 'chart and sensor warnings'],
+      ['Cycle time', ct ? (ct / 60).toFixed(1) + ' h' : '—', '', 'time from start to test'],
     ];
-    $('#kpis').innerHTML = k.map(([l, v, c]) => `<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div></div>`).join('');
+    $('#kpis').innerHTML = k.map(([l, v, c, h]) => `<div class="kpi"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="h">${h}</div></div>`).join('');
   }
 
   // ---------------- event stream ----------------
@@ -227,7 +230,12 @@
         </div>` : ''}
         ${selStep === 'SORT' ? `<p class="desc">See the <b>Wafer maps &amp; yield</b> tab for die-level results.</p>` : ''}`;
     }
-    const lr = ss.lastRun;
+    // the last run of this step, from the lots' own histories (the record MES keeps)
+    let lr = null;
+    S.lots.forEach(l => l.hist.forEach(h => {
+      if (h.step === selStep && (!lr || h.tout > lr.tout))
+        lr = { tout: h.tout, lot: l.id, recipe: h.recipe || {}, meas: h.meas, defectCount: h.defects, r2rNotes: h.r2r || [] };
+    }));
     const eq = [];
     const kv = lr ? [['lot', lr.lot], ...Object.entries(lr.recipe).map(([k, v]) => ['recipe.' + k, v]),
       ...(lr.meas ? [['meas mean', lr.meas.mean.toFixed(3)], ['meas σ', lr.meas.sd.toFixed(3)]] : []),
@@ -528,15 +536,17 @@
 
   // ---------------- controls ----------------
   let booted = false;
-  function newSim() {
+  function newSim(forceSeed) {
     // ?seed= pins the very first run so a link from the course reproduces exactly;
-    // Reset (and every later run) goes back to a fresh random seed.
+    // Reset (and every later run) goes back to a fresh random seed. A guided incident
+    // passes its own seed so its evidence is the evidence the tests checked.
     const pinned = Number(Q.get('seed'));
-    const seed = !booted && Q.has('seed') && Number.isFinite(pinned) ? pinned : Date.now() % 100000;
+    const seed = Number.isFinite(forceSeed) ? forceSeed
+      : !booted && Q.has('seed') && Number.isFinite(pinned) ? pinned : Date.now() % 100000;
     booted = true;
     sim = createSim({ seed, r2r: $('#r2r').checked, autoHold: $('#autoHold').checked });
     window.sim = sim;   // debug hook: window.sim.state in the console
-    sim.on(e => { addEvent(e); spawnPacket(e); });
+    sim.on(e => { if (muted) return; addEvent(e); spawnPacket(e); });
     packets.forEach(p => p.c.remove()); packets = []; evList.innerHTML = '';
     selLot = null; yieldLot = null; selWafer = 0;
     ['tab-yield', 'tab-test', 'tab-lot', 'tab-data', 'tab-spc', 'tab-chambers'].forEach(id => { const b = document.getElementById(id); b.dataset.built = ''; b.innerHTML = ''; });
@@ -550,7 +560,7 @@
   $('#btnPmCmp').onclick = () => { sim.pm('CMP'); renderPanel(true); };
   $('#r2r').onchange = e => { sim.state.r2r = e.target.checked; addEvent({ t: sim.state.t, sys: 'SIM', msg: `R2R control ${e.target.checked ? 'ENABLED' : 'DISABLED'}`, level: 'warn' }); };
   $('#autoHold').onchange = e => { sim.state.autoHold = e.target.checked; };
-  $('#btnReset').onclick = newSim;
+  $('#btnReset').onclick = () => newSim();
   const openFloor = (sel) => FabFloorUI.open({
     select: sel || null,
     getState: () => sim.state,
@@ -562,6 +572,7 @@
   // f = floor, p = pause (the floor overlay handles its own keys once open)
   document.addEventListener('keydown', e => {
     if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (document.body.classList.contains('blind')) return;   // the floor marks the faulted bay
     if ((e.key === 'f' || e.key === 'F') && !FabFloorUI.isOpen()) { e.preventDefault(); openFloor(); }
   });
   $('#btnPlay').onclick = () => { playing = !playing; $('#btnPlay').textContent = playing ? '❚❚ Pause' : '▶ Play'; };
@@ -620,6 +631,24 @@
         .catch(() => { /* standalone copy of the simulator: no course to link to */ });
     }
   }
+  // A small surface for the guided incident (incident.js); nothing else depends on it.
+  const setPlaying = on => { playing = on; $('#btnPlay').textContent = playing ? '❚❚ Pause' : '▶ Play'; };
+  window.FabUI = {
+    sim: () => sim,
+    reset: seed => { $('#r2r').checked = true; $('#autoHold').checked = true; newSim(seed); },
+    fastForward: n => {
+      muted = true;
+      try { sim.run(n); } finally { muted = false; }
+      // show the recent history, but not the hidden fault itself
+      sim.state.events.slice(-80).forEach(e => { if (e.sys !== 'SIM') addEvent(e); });
+      renderKpis(); renderPanel(true); updateFlow();
+    },
+    pause: () => setPlaying(false),
+    play: speed => { if (Number.isFinite(speed)) { spd.value = speed; updSpd(); } setPlaying(true); },
+    showTab: t => { showTab(t); renderPanel(true); },
+    relayout: () => { renderPanel(true); },
+  };
+  $('#btnGuide').onclick = () => window.FabIncident && FabIncident.open();
   requestAnimationFrame(frame);
   window.__fab = () => sim; // debug handle
 })();

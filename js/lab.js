@@ -74,7 +74,8 @@
   function renderCentre() {
     const l = lesson(), ch = l.chapter;
     $('#lessonMeta').innerHTML = `<span class="pill dark">${ch.no} ${ch.title}</span>
-      <span class="micro">LESSON ${l.indexInChapter + 1} OF ${ch.lessons.length}</span>`;
+      <span class="micro">LESSON ${l.indexInChapter + 1} OF ${ch.lessons.length}</span>
+      ${l.job ? `<span class="pill job" title="Who does this in a real fab">On the job: ${l.job.role}</span>` : ''}`;
     $('#lessonTitle').textContent = l.title;
     drawFigure();
   }
@@ -124,6 +125,11 @@
       <span class="pill accent">${s.tag || 'CONCEPT'}</span>`;
     el('h2', 'step-title', panel, s.head);
     (s.body || []).forEach(p => el('p', 'step-body', panel, p));
+    // who does this for a living, once per lesson: on its first step
+    if (l.job && state.step === 0) {
+      const j = el('div', 'job-card', panel);
+      j.innerHTML = `<span class="micro">ON THE JOB</span><b>${l.job.role}</b><span>${l.job.does}</span>`;
+    }
     if (s.note) {
       const n = el('div', 'notice', panel);
       n.innerHTML = `<span class="notice-dot"></span><div>${s.note}</div>`;
