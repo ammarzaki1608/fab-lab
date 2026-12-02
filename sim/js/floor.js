@@ -51,6 +51,11 @@
     sorter:    [{ t: 'Load FOUP', f: 0.15 }, { t: 'Read IDs · slot map', f: 0.60 }, { t: 'Unload', f: 0.25 }],
   };
 
+  // Process order, so the floor reads like the flow diagram: follow the numbers 1 → 10.
+  const STEP_ORDER = { START: 1, OX: 2, LITHO: 3, ETCH: 4, IMPL: 5, ANNEAL: 6, CVD: 7, CMP: 8, METAL: 9, SORT: 10 };
+  const STEP_LABEL = { START: 'Lot start', OX: 'Oxidation', LITHO: 'Litho', ETCH: 'Etch', IMPL: 'Implant',
+    ANNEAL: 'Anneal', CVD: 'Deposition', CMP: 'Polish (CMP)', METAL: 'Metal', SORT: 'Wafer sort' };
+
   const bayByName = {};
   BAYS.forEach(b => { bayByName[b.name] = b; });
   const stepToolNames = {};   // step id -> bay names, in layout order
@@ -161,7 +166,7 @@
     floor: '#0d131b', floorEdge: '#1b2634', grid: '#16202c',
     topNorth: '#22303f', topSouth: '#1e2b39', topEdge: '#2d3d4f',
     faceL: '#161f2a', faceR: '#1b2531', port: '#2b3949',
-    rail: '#31465c', railLit: '#415b74',
+    rail: '#31465c', railLit: '#415b74', badge: '#8fd0ff',
     text: '#9fb0c3', dim: '#5d6f83',
     queued: '#7c8ea3', processing: '#f0b03c', hold: '#e2564a', done: '#57b97e',
   };
@@ -170,7 +175,7 @@
     const corners = [[0, 0], [FLOOR.w, 0], [0, FLOOR.d], [FLOOR.w, FLOOR.d]].map(([x, y]) => project(x, y, 0));
     const xs = corners.map(c => c.x), ys = corners.map(c => c.y);
     const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-    const pad = 46;
+    const pad = W < 520 ? 12 : 46;   // a phone needs every pixel
     const s = Math.min((W - pad * 2) / (maxX - minX), (H - pad * 2) / (maxY - minY));
     return { s, ox: W / 2 - ((minX + maxX) / 2) * s, oy: H / 2 - ((minY + maxY) / 2) * s };
   }
@@ -260,21 +265,38 @@
         ctx.beginPath(); ctx.arc(c.x, c.y, 6, 0, Math.PI * 2); ctx.stroke();
       }
 
-      // label
+      // label: step number + step name, then tool name, then what it is doing — on a plate
       const lc = P(b.x, b.y, h + (busy ? 0.95 : 0.55));
-      ctx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.fillStyle = isSel ? '#cfe6fa' : COL.text;
-      ctx.fillText(b.name, lc.x, lc.y);
-      if (busy) {
-        ctx.font = '10px ui-monospace, monospace';
-        ctx.fillStyle = COL.processing;
-        ctx.fillText(`${busy.id} · ${fmtT(state.t).replace(/^D\d+ /, '')}`, lc.x, lc.y + 12);
-      } else if (info) {
-        ctx.font = '10px ui-monospace, monospace';
-        ctx.fillStyle = COL.dim;
-        ctx.fillText(info.tool.hours ? `${info.tool.hours.toFixed(0)} h since PM` : 'idle', lc.x, lc.y + 12);
+      const no = STEP_ORDER[b.step], title = STEP_LABEL[b.step] || b.step;
+      const compact = fit.s < 0.62;   // a small floor: number + step name only
+      if (fit.s < 0.5) {                // a phone-sized floor: just the numbered badge; the key is below
+        const c = P(b.x, b.y, h + 0.4);
+        ctx.beginPath(); ctx.arc(c.x, c.y, 8, 0, Math.PI * 2); ctx.fillStyle = isSel ? '#e4f2ff' : COL.badge; ctx.fill();
+        ctx.fillStyle = '#071018'; ctx.font = '700 9.5px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(String(STEP_ORDER[b.step]) + (b.name.match(/[AB]$/) ? b.name.slice(-1) : ''), c.x, c.y + 0.5);
+        return;
       }
+      const sub = compact ? '' : busy ? `${b.name} · ${busy.id}` : info && info.tool.hours ? `${b.name} · ${info.tool.hours.toFixed(0)} h since PM` : `${b.name} · idle`;
+      const subTwin = compact && b.name.match(/[AB]$/) ? ' ' + b.name.slice(-1) : '';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.font = '700 11.5px system-ui, -apple-system, Segoe UI, sans-serif';
+      const wTitle = ctx.measureText(title + (b.name.match(/[AB]$/) ? ' A' : '')).width + 22;
+      ctx.font = '10px ui-monospace, monospace';
+      const wSub = ctx.measureText(sub).width;
+      const pw = Math.max(wTitle, wSub) + 12, ph = compact ? 18 : 30, px = lc.x - pw / 2, py = lc.y - 9;
+      ctx.fillStyle = isSel ? 'rgba(28,48,66,.92)' : 'rgba(8,13,19,.78)';
+      ctx.strokeStyle = isSel ? '#8fd0ff' : 'rgba(60,80,100,.55)'; ctx.lineWidth = 1;
+      ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 6); else ctx.rect(px, py, pw, ph); ctx.fill(); ctx.stroke();
+      // step badge
+      const bx = lc.x - wTitle / 2 + 7, by = lc.y + 1;
+      ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fillStyle = COL.badge; ctx.fill();
+      ctx.fillStyle = '#071018'; ctx.font = '700 9.5px system-ui, sans-serif'; ctx.fillText(String(no), bx, by + 0.5);
+      ctx.fillStyle = isSel ? '#e4f2ff' : COL.text; ctx.font = '700 11.5px system-ui, -apple-system, Segoe UI, sans-serif';
+      ctx.fillText(title + subTwin, lc.x + 9, lc.y + 1);
+      if (compact) return;
+      ctx.font = '10px ui-monospace, monospace';
+      ctx.fillStyle = busy ? COL.processing : COL.dim;
+      ctx.fillText(sub, lc.x, lc.y + 14);
     }
 
     function detail(b, P, side) {
@@ -317,7 +339,7 @@
         ctx.strokeStyle = 'rgba(143,208,255,.85)'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(c.x, c.y, r, 0, Math.PI * 2); ctx.stroke();
       }
-      if (f.status === 'processing' || f.status === 'hold') {
+      if ((f.status === 'processing' || f.status === 'hold') && fit.s >= 0.5) {
         ctx.font = '600 10px ui-monospace, monospace'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
         const c = P(f.x, f.y, h + 0.28);
         ctx.fillStyle = f.status === 'hold' ? COL.hold : COL.processing;
@@ -341,6 +363,15 @@
       ctx.fillStyle = c; ctx.fillRect(x, y - 4, 9, 8);
       ctx.fillStyle = COL.dim; ctx.fillText(t, x + 15, y);
     });
+    ctx.fillStyle = COL.text; ctx.font = '600 11.5px system-ui, sans-serif';
+    let capY = H - 16 - legend.length * 15 - 6;
+    ctx.fillText('Route: follow the numbers 1 → 10 (back row, then front row)', 14, capY);
+    if (fit.s < 0.5) {   // phone: the badges carry only numbers, so spell them out
+      const names = Object.keys(STEP_ORDER).map(k => `${STEP_ORDER[k]} ${STEP_LABEL[k]}`);
+      ctx.font = '11px system-ui, sans-serif'; ctx.fillStyle = COL.dim;
+      ctx.fillText(names.slice(5).join(' · '), 14, capY - 16);
+      ctx.fillText(names.slice(0, 5).join(' · '), 14, capY - 31);
+    }
     return fit;
   }
 
@@ -358,7 +389,7 @@
   }
 
   const api = {
-    BAYS, PHASES, STOCKERS, SPINE_Y, FLOOR, K, SPEED,
+    BAYS, PHASES, STOCKERS, SPINE_Y, FLOOR, K, SPEED, STEP_ORDER, STEP_LABEL,
     bayByName, portOf, queueAnchor, route, project, unproject, pick, fitTo,
     createFloor, step, targetFor, phaseIndex, toolAt, isFaultOnTool, fmtT, draw,
   };

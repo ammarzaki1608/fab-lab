@@ -97,6 +97,16 @@ and asserts every clue, so an engine change cannot silently break a lesson.
 The course also says, for each lesson, **who does this work in a real fab** — a role and
 one or two sentences on what they do — on the lesson's first step and as a chip by the title.
 
+## Keeping it readable
+
+- **Dashboard:** the header shows only Play, Speed, Solve an incident, Fab floor and
+  ⚙ Advanced. Fault injection, the control-loop switches, PMs and Reset sit behind
+  Advanced (opened automatically when a course link uses them). The event stream starts
+  on *alarms only*, and every tab opens with one line saying whose view it is.
+- **Fab floor:** each tool's label shows its step number and name, so the route reads
+  1 → 10 (back row, then front row). On a phone the floor stacks above its detail panel
+  and the labels shrink to numbered badges with a key underneath.
+
 ## Three panes
 
 Left: the course tree, with finished lessons ticked. Centre: the lesson's figure.

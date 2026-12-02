@@ -39,9 +39,11 @@
       <div class="fg-head"><b>How to read the floor</b><span class="grow"></span>
         <button id="fgClose">Got it</button></div>
       <ol class="fg-steps">
-        <li><b>One box = one tool.</b> The name is area + number; a letter suffix is a twin chamber
-            doing the same step (<code>ETCH-03A</code> / <code>ETCH-03B</code>).</li>
-        <li><b>The line under the name</b> is the lot inside that tool right now, or <code>idle</code>.</li>
+        <li><b>One box = one tool.</b> Its label shows the <b>step number and name</b> — follow 1 → 10 to
+            trace a lot's route — then the tool's own name. A letter suffix is a twin chamber doing the
+            same step (<code>ETCH-03A</code> / <code>ETCH-03B</code>).</li>
+        <li><b>After the tool name</b> comes the lot inside it right now, or <code>idle</code>. On a small
+            screen only the number and step show; tap a tool for the rest.</li>
         <li><b>The amber dial</b> is how much of this run's process time is already spent (0–100%).
             No dial = the tool is empty.</li>
         <li><b>FOUPs</b> are boxes of 25 wafers. They ride the rail between bays; a number by a tool
