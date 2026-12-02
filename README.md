@@ -2,17 +2,17 @@
 
 **Live:** [course](https://ammarzaki1608.github.io/fab-lab/) · [instrument](https://ammarzaki1608.github.io/fab-lab/sim/)
 
-A semiconductor fab you can read at lesson speed and then open up and prod. 23 lessons,
-97 steps, 12 of them wired to a live scenario — put a fault into a running fab and watch
+A semiconductor fab you can read at lesson speed and then open up and prod. 24 lessons,
+103 steps, 15 of them wired to a live scenario — put a fault into a running fab and watch
 it surface as an SPC point, an FDC alarm, a yield loss, and one guilty chamber. The last
 chapter is about the jobs that do that on purpose: product and test engineering, and the
-adaptive test program the instrument will run on real dies for you.
+adaptive test program the instrument will run on simulated dies for you.
 
 No account, no backend, no build step: plain HTML, CSS and canvas, served as files.
 
 One tree, two surfaces on one simulation engine:
 
-- **Fab Lab** at `/` — a guided course: 23 lessons in 6 chapters, hand-drawn isometric
+- **Fab Lab** at `/` — a guided course: 24 lessons in 6 chapters, hand-drawn isometric
   figures, live demos, one idea per screen.
 - **FabSim** at `/sim/` — the instrument: live flow, SPC charts, chamber matching,
   wafer maps, the fab floor, a wafer-sort test floor, CSV export.
@@ -25,7 +25,7 @@ You do not have to read the course to use the instrument: the header carries two
 
 ```
 python3 serve.py 8092 .    # course at /, simulator at /sim/
-npm test                   # 64 tests: course, figures, engine invariants, handoff links, test plan
+npm test                   # 65 tests: course, figures, engine invariants, handoff links, test plan
 ```
 
 `serve.py` is a static server that adds `Cache-Control: no-store`, so edits show up on
@@ -39,8 +39,13 @@ then the number that makes it concrete, then what goes wrong. Two things keep it
 
 - **Numbers come from the engine.** Process times, specs (oxide 10 ±0.5 nm, gate CD
   80 ±4 nm, ILD 500 ±20 nm, post-CMP 300 ±15 nm), die count per wafer (188) and the
-  sampling plan (wafers 1, 13, 25) are read from `js/sim.js` at build time by the tests,
+  sampling plan (wafers 1, 13, 25) are read from `engine/sim.js` by the tests,
   not retyped into prose. If the engine changes, a test fails.
+- **The scale is the lab's, and the lessons say so.** The engine uses round, teachable
+  numbers (a 10 nm oxide, 5 probe sites, 37 ms of test per die). Where a real fab differs,
+  the lesson states the real range next to the lab's number, and the simplifications are
+  named: the engine bins dies on transistor parametrics that a real fab measures at WAT
+  on scribe-line structures, and memory repair is described but not simulated.
 - **Demos are the simulation, not an animation of it.** `sampling`, `wafermap`, `spc`
   and `r2r` run `FabSim` in the page and draw the result. The wafer map shows a real
   lot's dies with real bins.
@@ -128,7 +133,7 @@ disagree about parameter names:
 | `atest=1`, `thr=1.6`, `amode=bin\|score\|skipped` | the test floor: adaptive test on, its threshold, and which map it draws |
 | `back` | where "← Course" returns to (same-site relative only) |
 
-Twelve lesson steps carry a copper button that opens the scenario the paragraph just
+Fifteen lesson steps carry a copper button that opens the scenario the paragraph just
 described (`#find-the-fault/5` → `?fault=etchSeason&tab=chambers&speed=7&floor=1&sel=ETCH-03A&seed=9&back=…`).
 The instrument answers in the Learn tab with lesson links back, and every run gets a
 "← Course" chip in the header that returns to the exact step it came from.
