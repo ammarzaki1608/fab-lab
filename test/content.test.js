@@ -197,9 +197,9 @@ test('chapter 06 quotes the test-program numbers the module actually runs', () =
   const T = require('../sim/js/testplan.js');
   const ch = COURSE.find(c => c.no === '06');
   assert.ok(ch, 'chapter 06 exists');
-  assert.strictEqual(ch.lessons.length, 5);
+  assert.strictEqual(ch.lessons.length, 6);
   assert.deepStrictEqual(ch.lessons.map(l => l.id),
-    ['test-phases', 'test-program', 'first-silicon', 'test-data', 'ai-in-test']);
+    ['test-phases', 'test-program', 'first-silicon', 'test-data', 'memory-test', 'ai-in-test']);
   const text = ch.lessons.flatMap(l => l.steps.flatMap(s => s.body.concat(s.note || ''))).join(' ');
   assert.match(text, /37\.2 ms/, 'per-die program cost is quoted');
   assert.match(text, new RegExp(`188 × 37\\.2 ÷ 5`), 'the touches arithmetic is quoted');
@@ -208,6 +208,10 @@ test('chapter 06 quotes the test-program numbers the module actually runs', () =
   assert.strictEqual(T.SITES, 5);
   assert.ok(Math.abs(T.plan(FabSim.DIES.map(d => ({ ...d, rc: 20, vt: 0.45, ioff: 10, idsat: 600, bin: 1 })), {}).timePerWaferS - 1.4) < 0.05);
   assert.match(text, /5 sites/, 'site count is stated');
+  // the test order written in the lesson is the order the program runs
+  const order = T.TESTS.map(t => t.name.split(' ')[0]).join(' → ');
+  const prog = ch.lessons.find(l => l.id === 'test-program').steps.flatMap(s => s.body).join(' ');
+  assert.ok(prog.toLowerCase().includes(order.toLowerCase()), `lesson quotes the program order: ${order}`);
   // both roles named, and named in the phase they actually sit in
   assert.match(ch.lessons[0].steps[1].note, /graduate test \/ product engineering/i);
   assert.match(ch.lessons[0].steps[1].note, /production test engineering/i);

@@ -19,7 +19,8 @@
             },
             {
               tag: 'CONCEPT', head: 'Same recipe, 188 times a wafer',
-              body: ['One 300 mm silicon wafer is divided into <b>188 identical chips</b> (dies). Every process step treats the whole wafer at once, so one lot carries 25 wafers × 188 dies = <b>4,700 chips</b> through the same recipe.'],
+              body: ['In this lab one 300 mm silicon wafer carries <b>188 identical chips</b> (dies). Every process step treats the whole wafer at once, so one lot carries 25 wafers × 188 dies = <b>4,700 chips</b> through the same recipe.'],
+              note: 'Real die counts depend on die size: a large processor die gives under a hundred per 300 mm wafer, a small microcontroller several thousand. 188 is a convenient middle.',
             },
             {
               tag: 'NOTICE', head: 'Front end, then back end',
@@ -95,10 +96,11 @@
             {
               tag: 'DATA', head: 'The number that matters: 10 nm ± 0.5',
               body: ['The spec for gate oxide thickness is <b>10 ± 0.5 nm</b>. Too thin and the transistor leaks; too thick and it is too slow to switch. A 5% error is a real problem, which is why this step is measured on every lot.'],
+              note: 'The lab uses round numbers so the arithmetic is easy to follow. A real process with an 80 nm gate used an oxide nearer 1.5–2 nm, and modern logic replaces SiO₂ with high-k dielectrics. The physics of the drift is the same.',
             },
             {
               tag: 'CONCEPT', head: 'Temperature is exponential',
-              body: ['Growth rate follows an Arrhenius law: <code>tox ≈ 10 · e^(0.0125 · (T − 900))</code>. Ten degrees too hot is not "a bit more oxide" — it is several percent, which is already outside spec. Small temperature errors become large thickness errors.'],
+              body: ['Oxidation kinetics (the Deal–Grove model) have Arrhenius-type rate constants, which the lab simplifies to <code>tox ≈ 10 · e^(0.0125 · (T − 900))</code>. Ten degrees too hot is not "a bit more oxide" — it is several percent, which is already outside spec. Small temperature errors become large thickness errors.'],
               note: 'That single exponent is why a drifting thermocouple is one of the most useful faults to study. Everything downstream — threshold voltage, leakage, yield — moves with it.',
             },
             {
@@ -116,7 +118,7 @@
           steps: [
             {
               tag: 'CONCEPT', head: 'Light through a mask, into a resist',
-              body: ['Spin a light-sensitive resist onto the wafer, shine deep-UV light through a mask that carries the pattern, then develop. Where the light hit, the resist washes away. That resist is now a stencil for the next step.'],
+              body: ['Spin a light-sensitive resist onto the wafer, shine deep-UV light (193 nm in this lab) through a mask that carries the pattern, then develop. With a positive resist, where the light hit, the resist washes away. That resist is now a stencil for the next step.'],
             },
             {
               tag: 'DATA', head: 'Critical dimension: 90 nm ± 4',
@@ -124,12 +126,12 @@
             },
             {
               tag: 'CONCEPT', head: 'Dose and focus: the two knobs',
-              body: ['More dose means a wider line: <code>CD ≈ 90 − 1.6 · (dose − 30) + 900 · focus²</code>. Notice the shape: dose is a straight line, focus is <b>quadratic</b> — the classic Bossung curve. Defocus hurts in both directions and the penalty grows fast.'],
+              body: ['More dose means a narrower resist line (more light clears more resist at the edges): <code>CD ≈ 90 − 1.6 · (dose − 30) + 900 · focus²</code>. Notice the shape: dose is a straight line, focus is <b>quadratic</b> — the Bossung curve. Defocus moves CD the same way in both directions, and the penalty grows fast.'],
             },
             {
               tag: 'DATA', head: 'The controller adjusts dose, not focus',
               go: {"label": "Run it with the controller off", "hint": "\u2026and watch the CD distribution widen; the focus term is quadratic, so both edges of the wafer pay.", "fault": "focusDrift", "r2r": false, "speed": 7, "tab": "spc"},
-              body: ['Run-to-run control measures the CD of the last lot and nudges the dose for the next one. Focus errors come from the machine\'s optics and are much harder to trim away. That asymmetry is why a focus drift is a nastier fault than a dose drift.'],
+              body: ['Run-to-run control measures the CD of the last lot and nudges the dose for the next one. Focus errors come from wafer flatness, topography and the scanner\'s levelling and optics, and are much harder to correct lot to lot. That asymmetry is why a focus drift is a nastier fault than a dose drift.'],
               note: 'In fab-sim: turn R2R off, inject focusDrift and watch CD distribution widen — the quadratic term punishes both edges of the wafer at once.',
             },
           ],
@@ -165,7 +167,7 @@
           steps: [
             {
               tag: 'CONCEPT', head: 'Fire ions into the silicon',
-              body: ['Source and drain regions have to conduct, so dopant atoms are shot into the wafer at high energy. The dose is measured electrically, in units of 10¹⁵ atoms/cm². Spec here is <b>5.0 ± 0.2</b>, a tight 4% window.'],
+              body: ['Source and drain regions have to conduct, so dopant atoms are shot into the wafer at high energy. The implanter counts the dose as beam charge, in units of 10¹⁵ atoms/cm². Spec here is <b>5.0 ± 0.2</b>, a tight 4% window.'],
             },
             {
               tag: 'CONCEPT', head: 'Then heal the damage',
@@ -198,7 +200,7 @@
             },
             {
               tag: 'NOTICE', head: 'The two dirtiest failures in the lab',
-              body: ['<b>Particles</b> fall from chamber walls onto the wafer and kill the die they land on — a centre cluster on the map. <b>Scratches</b> come from slurry debris dragged by the pad — arcs. Both leave the averages looking fine and only the map telling the truth.'],
+              body: ['<b>Particles</b> flake from chamber walls onto the wafer and kill the die they land on — in this lab they land as a cluster near the centre. <b>Scratches</b> come from slurry debris dragged by the pad — arcs. Both leave the averages looking fine and only the map telling the truth.'],
             },
           ],
         },
@@ -206,12 +208,16 @@
           id: 'sort-test', title: 'Wafer sort: the verdict', figure: 'wafer',
           steps: [
             {
-              tag: 'CONCEPT', head: 'Probe every die, electrically',
-              body: ['At the end, a probe card touches each die in turn and measures it: threshold voltage, drive current, leakage, contact resistance. 188 dies per wafer, 4,700 per lot. Each die gets a verdict — a <b>bin</b>.'],
+              tag: 'CONCEPT', head: 'Two electrical tests, two different questions',
+              body: ['When the wafer leaves the fab it is tested twice. <b>WAT</b> (wafer acceptance test, also called PCM or E-test) probes small test structures in the scribe lines between dies, at a handful of sites per wafer: transistor threshold voltage, drive current, leakage, sheet and contact resistance. It asks <i>did the process run right?</i> <b>Wafer sort</b> (probe test) then touches every die and asks <i>does this product work?</i> Each die gets a verdict — a <b>bin</b>.'],
+            },
+            {
+              tag: 'NOTICE', head: 'What this lab simplifies',
+              body: ['A real sort program tests the product, not single transistors: continuity (opens and shorts), input and supply leakage (IDDQ), functional and scan patterns, and speed or minimum-voltage searches. The engine gives every die its own Vt, Idsat, Ioff and contact resistance and bins on those directly, which stands in for the die-level tests those numbers drive: IDDQ tracks Ioff, and the speed and Vmin tests track Vt and Idsat.'],
             },
             {
               tag: 'DATA', head: 'Bin 1 is pass; the rest are reasons',
-              body: ['Bin 1 passes. Other bins record <i>why</i> a die failed: too slow, too leaky, open contact. The mix is the <b>Pareto</b> — the first thing a yield engineer reads, because it says which failure mode to chase.'],
+              body: ['Bin 1 passes. Other bins record <i>why</i> a die failed: too slow, too leaky, open or short. Real programs keep many <b>soft bins</b> (one per failing test) and map them onto a few <b>hard bins</b> that tell the prober what to do with the die. The mix is the <b>Pareto</b> — the first thing a yield engineer reads, because it says which failure mode to chase.'],
             },
             {
               tag: 'CONCEPT', head: 'Yield is the product of everything before it',
@@ -222,6 +228,11 @@
               go: {"label": "Open the wafer maps", "tab": "yield", "speed": 7},
               body: ['Below is a die map generated live by the engine: 188 dies, one bin per die. The highlighted dies failed. Ask yourself what shape the failures make before reading the caption — the shape is the clue to the cause.'],
               demo: 'wafermap',
+            },
+            {
+              tag: 'WHY', head: 'Sort is not the last test',
+              body: ['After sort the wafer is diced and the good dies are packaged: <b>assembly</b>. The packaged part is tested again at <b>final test</b>, often at hot and cold temperature, because packaging can damage a good die and some faults only show at temperature. Many products also go through <b>burn-in</b> (stress at high voltage and temperature to remove early-life failures) and, increasingly, <b>system-level test</b> in a board that runs real software.'],
+              note: 'This lab stops at wafer sort. The back-end steps are where Assembly and Test sites, and their equipment and spares, come in.',
             },
           ],
         },
@@ -258,7 +269,7 @@
           steps: [
             {
               tag: 'CONCEPT', head: 'Sensors, every run, every second',
-              body: ['While a tool runs, it streams sensor traces: RF power, pressure, gas flow, temperature, endpoint. <b>Fault Detection and Classification</b> compares the shape of each trace against a golden run and alarms when it drifts. It needs no wafer measurement at all.'],
+              body: ['While a tool runs, it streams sensor traces: RF power, pressure, gas flow, temperature, endpoint. <b>Fault Detection and Classification</b> compares each trace, or summary statistics taken from it, against a known-good reference and alarms when it drifts. It needs no wafer measurement at all.'],
             },
             {
               tag: 'DATA', head: '60 points × 2 sensors, per run',
@@ -290,11 +301,11 @@
             },
             {
               tag: 'DATA', head: 'Two simple rules catch most real problems',
-              body: ['<b>Rule 1:</b> one point beyond 3σ — a spike. <b>Rule 2:</b> nine points in a row on the same side of centre — a shift, even if every point is inside the limits. Rule 2 is how a slow drift gets caught before it becomes scrap.'],
+              body: ['<b>Rule 1:</b> one point beyond 3σ — a spike. <b>Rule 2:</b> nine points in a row on the same side of centre (Nelson rule 2; the Western Electric rules use eight) — a shift, even if every point is inside the limits. Rule 2 is how a slow drift gets caught before it becomes scrap.'],
             },
             {
               tag: 'TRY', head: 'Find the shift',
-              go: {"label": "Run it: etch chamber A seasons, SPC walks", "fault": "etchSeason", "speed": 7, "tab": "spc"},
+              go: {"label": "Run it: the furnace drifts, SPC walks", "fault": "furnaceDrift", "speed": 7, "tab": "spc"},
               body: ['This chart is generated by the engine with no fault injected: normal run-to-run variation only. Now inject furnaceDrift in the app and watch the points walk up, one lot at a time, until the chart finally speaks.'],
               demo: 'spc',
             },
@@ -305,11 +316,11 @@
           steps: [
             {
               tag: 'CONCEPT', head: 'Measure the last lot, adjust the next',
-              body: ['<b>Run-to-run control</b> (also called APC) reads the measurement of the lot just finished and changes the recipe of the lot about to start: a bit more dose, a bit less polish time. It is a feedback loop with a one-lot delay.'],
+              body: ['<b>Run-to-run control</b> (R2R, one part of advanced process control, APC) reads the measurement of the lot just finished and changes the recipe of the lot about to start: a bit more dose, a bit less polish time. It is a feedback loop with a one-lot delay.'],
             },
             {
               tag: 'CONCEPT', head: 'Feedback and feed-forward are different',
-              body: ['<b>Feedback</b> fixes a step using its own measurement (CD too small → more dose). <b>Feed-forward</b> passes the measurement downstream: the printed CD decides the etch trim time, so a litho error is compensated during etch. Both are in this lab.'],
+              body: ['<b>Feedback</b> fixes a step using its own measurement (CD too wide → more dose, which narrows the line). <b>Feed-forward</b> passes the measurement downstream: the printed CD decides the etch trim time, so a litho error is compensated during etch. Both are in this lab.'],
             },
             {
               tag: 'DATA', head: 'One controller per chamber',
@@ -444,11 +455,11 @@
           steps: [
             {
               tag: 'CONCEPT', head: 'Cause versus effect, hours apart',
-              body: ['Oxidation takes 55 minutes; the first measurement that reveals a problem happens within the same lot, but the effect on <b>yield</b> only appears at sort, hours later, after every other step has run. Data systems buy you that time back — or fail to.'],
+              body: ['Oxidation takes 55 minutes; the first measurement that reveals a problem happens within the same lot, but the effect on <b>yield</b> only appears at sort, after every other step has run — about five hours later in this lab, weeks later in a real fab. Data systems buy you that time back — or fail to.'],
             },
             {
               tag: 'DATA', head: 'The furnace case, in numbers',
-              body: ['Furnace thermocouple drifts: oxide grows, threshold voltage rises, and yield falls hard — there is no controller on this step to absorb it. <b>FDC</b> sees the soak temperature leave its envelope while the first lot is still inside. <b>SPC</b> sees the thickness 40 minutes later. Sort sees the yield an hour after that.'],
+              body: ['Furnace thermocouple drifts: oxide grows, threshold voltage rises, and yield falls hard — there is no controller on this step to absorb it. <b>FDC</b> sees the soak temperature leave its envelope while the first lot is still inside. <b>SPC</b> sees the thickness when the lot is measured. Sort sees the yield only after the remaining eight steps.'],
             },
             {
               tag: 'CONCEPT', head: 'Each system has a different failure mode',
@@ -499,15 +510,17 @@
             {
               tag: 'CONCEPT', head: 'A probe card touches 5 dies at once',
               body: ['At wafer sort the wafer sits on a stage under a <b>probe card</b>: one set of needles per die, so a <b>site</b> tests one die at a time and five sites test five dies in parallel. A 188-die wafer is 38 touches, not 188. Everything about test cost is really about that number.'],
+              note: 'Five sites is the lab\'s number. Logic probe cards typically test a few to a few dozen dies per touchdown; memory probe cards can contact hundreds at once, because memory tests are long.',
             },
             {
               tag: 'CONCEPT', head: 'The program is an ordered list of tests',
-              body: ['Each entry: a condition (voltage, temperature, timing), a measurement, a <b>limit</b>, and the <b>bin</b> a failure assigns. Continuity → Vt → Idsat → Ioff → scan/functional. Order matters: cheap tests first, because a die that fails continuity never needs the expensive one.'],
-              note: 'A bin is not a number, it is a disposal decision: bin 1 ships, bin 2–4 are parametric fails (some can be sold down a speed grade), bin 5 is a kill, bin 6 is contact — the probe card, not the die.'
+              body: ['Each entry: a condition (voltage, temperature, timing), a measurement, a <b>limit</b>, and the <b>bin</b> a failure assigns. In the lab: continuity → Vt → Ioff → Idsat → scan/functional. Order matters: cheap tests first, because a die that fails continuity never needs the expensive one.'],
+              note: 'A bin is not a number, it is a disposal decision. In the lab: bin 1 ships, bins 2–4 are parametric fails, bin 5 is a functional kill, bin 6 is open/short. An open/short fail is often the probe contact rather than the die, which is why those dies are usually re-probed before they are scrapped.'
             },
             {
               tag: 'DATA', head: 'The arithmetic of test time',
               body: ['In the simulator: 188 dies per wafer, 5 sites, and a program of 3.2 + 6.5 + 8.0 + 5.5 + 14.0 = 37.2 ms per die. That is 188 × 37.2 ÷ 5 ≈ <b>1.4 s of touch time per wafer</b>, plus handling. Cut one test by 2 ms and you save 75 ms a wafer — which at a million wafers is 21 hours of tester time.'],
+              note: 'The lab\'s times are deliberately short. Real programs run far longer per die, and memory sort adds data-retention tests with long pauses, so whole-wafer sort is measured in minutes to hours. The arithmetic — time per die × dies ÷ sites — is the same.',
             },
             {
               tag: 'TRY', head: 'Read the program, then move the slider',
@@ -542,11 +555,11 @@
           steps: [
             {
               tag: 'CONCEPT', head: 'Sort output is a table, not a picture',
-              body: ['The tester writes <b>STDF</b>: one record per die, one column per test, plus the wafer and die coordinates. A wafer is ~188 rows; a lot is ~4,700; a year of one product is billions. The wafer map is just that table, reshaped.'],
+              body: ['The tester writes <b>STDF</b> (Standard Test Data Format), a binary log of records: lot and wafer headers, one result record per test per die, and one part record per die with its bins and x/y coordinates. Flatten it and you get one row per die, one column per test. A wafer is ~188 rows; a lot is ~4,700; a year of one product is billions. The wafer map is just that table, reshaped.'],
             },
             {
               tag: 'DATA', head: 'The join is what makes it valuable',
-              body: ['Each die carries its lot and wafer ID, and the lot carries its <b>traveler</b> — every tool and chamber that touched it. Join test data to process history and you can ask the only question that pays: which machine made the failing dies? That join is why the fab spends so much effort on ID tracking.'],
+              body: ['Each die row carries its lot and wafer ID (from the STDF headers), and the lot carries its <b>traveler</b> — every tool and chamber that touched it. Join test data to process history and you can ask the only question that pays: which machine made the failing dies? That join is why the fab spends so much effort on ID tracking.'],
             },
             {
               tag: 'CONCEPT', head: 'Attribute data and variable data are different problems',
@@ -556,6 +569,29 @@
               tag: 'TRY', head: 'Look at the same wafer three ways',
               go: {"label": "Open it: bins, then score", "tab": "test", "speed": 7, "amode": "score", "fault": "padScratch"},
               body: ['In the test floor, switch the map between <b>bins</b>, <b>score</b> (distance from the healthy centre) and <b>skipped</b> (what adaptive test let go). Same 188 dies, three completely different pictures — and only the third one is about money.'],
+            },
+          ],
+        },
+        {
+          id: 'memory-test', title: 'Memory sort: test every cell, then repair', figure: 'wafer',
+          steps: [
+            {
+              tag: 'CONCEPT', head: 'A memory die is billions of identical cells',
+              body: ['Logic test asks <i>does the circuit work?</i> Memory test asks <i>does every cell store and return its bit?</i> The tester\'s algorithmic pattern generator writes and reads the whole array in set orders — <b>march patterns</b> that sweep addresses up and then down — to catch cells stuck at 0 or 1, cells that will not switch, neighbours that disturb each other, and address-decoder faults.'],
+            },
+            {
+              tag: 'DATA', head: 'DRAM leaks, so the test waits',
+              body: ['A DRAM cell is a tiny capacitor that loses its charge, so the chip refreshes every row on a fixed schedule — every 64 ms at normal temperature under the JEDEC standards. A <b>retention test</b> writes data, pauses, and reads it back, often hot, to find weak cells that would lose their bit before the next refresh. The pauses are why memory sort is slow and why its probe cards test so many dies at once.'],
+            },
+            {
+              tag: 'CONCEPT', head: 'Fail, map, repair, retest',
+              body: ['The tester records every failing address as a <b>fail bitmap</b>. Each die is built with spare rows and columns, so <b>repair analysis</b> works out which spares cover the failing lines, and fuses (laser fuses or electrical antifuses) reroute those addresses. The die is then retested. A die with more failing lines than spares is scrapped.'],
+              note: 'So memory yield is the share of dies that can be repaired, not the share that are perfect. Engineers track yield before and after repair separately.',
+            },
+            {
+              tag: 'WHY', head: 'The bitmap is the memory wafer map',
+              body: ['Bitmap shapes point at causes, like wafer-map shapes do: a single bit is usually a defect in one cell, a whole failing row points at a wordline, a whole column at a bitline or sense amplifier, a block at a larger defect. And because repair hides defects from the final yield number, a rise in <b>spare usage</b> is the early warning — the memory version of watching the controller\'s correction.'],
+              note: 'The lab\'s engine models a logic-style die, so repair is not simulated here.',
             },
           ],
         },
@@ -572,8 +608,8 @@
             },
             {
               tag: 'WHY', head: 'The four ways these models lie',
-              body: ['<b>Drift</b>: the fab changes, the model does not — train on January, run in June, and it silently misses a new mechanism. <b>Skew</b>: trained on shipped (passing) parts, so it has never seen a real fail. <b>Leakage</b>: the feature quietly encodes the answer, e.g. the tool ID of the chamber that happens to be broken this month. <b>Threshold</b>: tuned on last quarter\'s data, never re-checked against escapes.'],
-              note: 'The honest test of a test-engineering model is not accuracy — it is <b>escapes per million parts at a fixed test-time budget</b>, measured on parts it has never seen.'
+              body: ['<b>Drift</b>: the fab changes, the model does not — train on January, run in June, and it silently misses a new mechanism. <b>Skew</b>: trained on shipped (passing) parts, so it has never seen a real fail. <b>Data leakage</b>: the feature quietly encodes the answer, e.g. the tool ID of the chamber that happens to be broken this month. <b>Threshold</b>: tuned on last quarter\'s data, never re-checked against escapes.'],
+              note: 'The honest test of a test-engineering model is not accuracy — it is <b>escapes, counted as DPPM (defective parts per million), at a fixed test-time budget</b>, measured on parts it has never seen.'
             },
             {
               tag: 'TRY', head: 'Turn it on and count the escapes',
