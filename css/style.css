@@ -279,6 +279,15 @@ button { font: inherit; color: inherit; cursor: pointer; }
 }
 .go-link:hover { filter: brightness(1.08); }
 .go-link span { font-weight: 400; opacity: .8; }
+.job-card {
+  display: flex; flex-direction: column; gap: 3px; margin: 2px 0 14px; padding: 10px 12px;
+  border-radius: 9px; border: 1px dashed var(--hl-line); background: var(--panel2);
+  font-size: 12.8px; line-height: 1.5; color: var(--body);
+}
+.job-card b { color: var(--ink); font-size: 13.4px; }
+.job-card .micro { color: var(--hl-ink); }
+.pill.job { background: var(--panel2); color: var(--soft-ink); border: 1px solid var(--line); text-transform: none; letter-spacing: 0; font-weight: 650; font-size: 11.5px; }
+.step-body a { color: var(--hl-ink); font-weight: 650; }
 .go-hint { margin: 9px 2px 0; font-size: 12.3px; line-height: 1.5; color: var(--soft-ink); }
 
 .dots { display: flex; gap: 6px; margin: 14px 0 12px; }

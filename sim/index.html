@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>FabSim — Semiconductor Fab & Data-Flow Simulator</title>
-<link rel="stylesheet" href="css/style.css?v=12">
+<link rel="stylesheet" href="css/style.css?v=13">
 </head>
 <body>
 <header>
@@ -24,6 +24,7 @@
     <button id="btnPmCmp" title="Replace CMP pad: resets pad-hours">PM CMP</button>
     <button id="btnReset">Reset</button>
     <button id="btnFloor" class="primary" title="Physical view: wafers as FOUPs moving between tools">🏭 Fab floor</button>
+    <button id="btnGuide" class="guide" title="A guided case: yield dropped, find the broken tool">🎯 Solve an incident</button>
   </div>
 </header>
 
@@ -49,13 +50,13 @@
 <main>
   <section class="card panel">
     <nav class="tabs" id="tabs">
-      <button data-tab="step" class="on">Step detail</button>
-      <button data-tab="spc">SPC charts</button>
-      <button data-tab="yield">Wafer maps &amp; yield</button>
-      <button data-tab="test">Test floor (ATE)</button>
-      <button data-tab="chambers">Chambers</button>
-      <button data-tab="lot">Lot traveler</button>
-      <button data-tab="data">Dataset</button>
+      <button data-tab="step" class="on" title="What each tool does, its recipe and live sensor traces — the equipment and process engineer's view">Step detail</button>
+      <button data-tab="spc" title="Control charts for every measurement — the process engineer's view">SPC charts</button>
+      <button data-tab="yield" title="Yield trend, fail-bin Pareto and wafer maps — the yield engineer's view">Wafer maps &amp; yield</button>
+      <button data-tab="test" title="The wafer-sort test program, test time and adaptive test — the test engineer's view">Test floor (ATE)</button>
+      <button data-tab="chambers" title="Yield and offsets split by chamber — where a yield engineer finds the bad tool">Chambers</button>
+      <button data-tab="lot" title="One lot's full history, step by step — the record MES keeps">Lot traveler</button>
+      <button data-tab="data" title="One row per wafer, ready to export — what a data scientist trains on">Dataset</button>
       <button data-tab="learn">How it works</button>
     </nav>
     <div id="tab-step" class="tab on"></div>
@@ -83,6 +84,7 @@
 <script src="js/floor.js?v=10"></script>
 <script src="js/floor-ui.js?v=11"></script>
 <script src="js/testui.js?v=9"></script>
-<script src="js/ui.js?v=12"></script>
+<script src="js/ui.js?v=13"></script>
+<script src="js/incident.js?v=1"></script>
 </body>
 </html>

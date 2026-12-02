@@ -15,7 +15,9 @@ One tree, two surfaces on one simulation engine:
 - **Fab Lab** at `/` — a guided course: 24 lessons in 6 chapters, hand-drawn isometric
   figures, live demos, one idea per screen.
 - **FabSim** at `/sim/` — the instrument: live flow, SPC charts, chamber matching,
-  wafer maps, the fab floor, a wafer-sort test floor, CSV export.
+  wafer maps, the fab floor, a wafer-sort test floor, CSV export, and a **guided incident**
+  (`?incident`): yield drops, the cause is hidden, and a side panel walks you through the
+  questions a yield engineer asks until you name the tool, fix it and watch yield recover.
 
 They are joined by a link contract (`js/handoff.js`) and by a single copy of the engine
 (`engine/sim.js`), not by a build step. No dependencies, no bundler: plain HTML, CSS, JS.
@@ -25,7 +27,7 @@ You do not have to read the course to use the instrument: the header carries two
 
 ```
 python3 serve.py 8092 .    # course at /, simulator at /sim/
-npm test                   # 65 tests: course, figures, engine invariants, handoff links, test plan
+npm test                   # 71 tests: course, figures, engine invariants, handoff links, test plan
 ```
 
 `serve.py` is a static server that adds `Cache-Control: no-store`, so edits show up on
@@ -62,7 +64,8 @@ js/handoff.js      the link contract: lesson step <-> simulator scenario
 engine/sim.js      the process engine — the only copy in the tree
 engine/sim.sha256.json  its recorded hash, so a silent second copy fails a test
 sim/index.html     FabSim (the instrument), unchanged except for the handoff
-sim/js/*           ui, charts, floor, floor-ui, testplan (the ATE program), testui
+sim/js/*           ui, charts, floor, floor-ui, testplan (the ATE program), testui,
+                   incident (the guided cases: model + side panel)
 sim/css/style.css  the instrument's own dark palette
 serve.py           dev server with no-store, serves the whole tree
 test/content.test.js   course and palette are data: checked as data
@@ -70,8 +73,29 @@ test/render.test.js    every figure drawn into a mock canvas and measured
 test/engine.test.js    one engine, one copy, both apps point at it
 test/handoff.test.js   every scenario link names a real fault, tab and speed
 test/testplan.test.js  the test program: bins match the engine, skips save time, escapes counted
+test/incident.test.js  each guided case re-run: every clue the guide points at really appears
 sim/test/*.test.js     the engine's own behaviour and the floor geometry
 ```
+
+## Guided incident
+
+Three cases, each a real engine fault on a pinned seed after two clean simulated days:
+
+| case | hidden fault | what the evidence looks like |
+|---|---|---|
+| Yield dropped overnight | etch chamber A wall build-up | ~99% → under 90%, speed bin leads, three chambers look bad in the split (they ran the same lots), only ETCH-03A alarms in FDC |
+| Parts are failing the speed test | furnace thermocouple drift | ~7-point drop, no chamber split, gate-oxide SPC out of control, FURN-01 alarms |
+| Dead dies, but every chart is green | PECVD particles | defect bin leads, SPC quiet, PECVD-02A alarms |
+
+The guide asks six questions in order (what changed, how dies fail, where on the wafer,
+which measurement moved, which tool ran the bad lots, what the machines say), opens the
+tab that answers each, and shows the numbers computed live from the engine. Then you
+make the call; a wrong pick explains why it is wrong. While a case is open the fault
+banner, fault picker and floor view are hidden. `test/incident.test.js` re-runs each case
+and asserts every clue, so an engine change cannot silently break a lesson.
+
+The course also says, for each lesson, **who does this work in a real fab** — a role and
+one or two sentences on what they do — on the lesson's first step and as a chip by the title.
 
 ## Three panes
 

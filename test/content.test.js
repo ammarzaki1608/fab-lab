@@ -218,3 +218,12 @@ test('chapter 06 quotes the test-program numbers the module actually runs', () =
   // the chapter is about roles, not about one employer: no company is named anywhere in it
   assert.doesNotMatch(text, /\bAMD\b|Micron|Intel\b|TSMC|Samsung\b|Infineon|GlobalFoundries/);
 });
+
+test('every lesson says who does this work in a real fab', () => {
+  for (const l of LESSONS) {
+    assert.ok(l.job, `${l.id} has a job`);
+    assert.ok(typeof l.job.role === 'string' && l.job.role.length >= 5 && l.job.role.length <= 60, `${l.id}: role is short`);
+    assert.ok(typeof l.job.does === 'string' && l.job.does.length >= 40 && l.job.does.length <= 220, `${l.id}: does is one or two sentences`);
+    assert.doesNotMatch(l.job.role + l.job.does, /\bAMD\b|Micron|Intel\b|TSMC|Samsung\b/, `${l.id}: roles, not employers`);
+  }
+});
