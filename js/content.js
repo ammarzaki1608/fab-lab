@@ -283,6 +283,7 @@
           job: { role: 'Equipment engineer', does: 'Sets up the sensor models and alarm limits for each chamber, and is the person paged when a tool alarms.' },
           steps: [
             {
+              figure: 'build3d',
               tag: 'CONCEPT', head: 'Sensors, every run, every second',
               body: ['While a tool runs, it streams sensor traces: RF power, pressure, gas flow, temperature, endpoint. <b>Fault Detection and Classification</b> compares each trace, or summary statistics taken from it, against a known-good reference and alarms when it drifts. It needs no wafer measurement at all.'],
             },
@@ -418,6 +419,7 @@
           job: { role: 'Equipment engineer', does: 'Qualifies chambers after maintenance and keeps twins matched. A chamber that will not match is taken out of service.' },
           steps: [
             {
+              figure: 'build3d',
               tag: 'CONCEPT', head: 'A yield number is useless without "on which tool"',
               body: ['Two chambers, one recipe, 98% overall yield. That average could be 98/98 — or 96/100. Only the split tells you. <b>Chamber matching</b> is the practice of keeping twins identical and of reporting every metric per chamber.'],
             },
@@ -621,6 +623,30 @@
               tag: 'WHY', head: 'The bitmap is the memory wafer map',
               body: ['Bitmap shapes point at causes, like wafer-map shapes do: a single bit is usually a defect in one cell, a whole failing row points at a wordline, a whole column at a bitline or sense amplifier, a block at a larger defect. And because repair hides defects from the final yield number, a rise in <b>spare usage</b> is the early warning — the memory version of watching the controller\'s correction.'],
               note: 'The lab\'s engine models a logic-style die, so repair is not simulated here.',
+            },
+          ],
+        },
+        {
+          id: 'assembly-test', title: 'Assembly and final test', figure: 'build3d',
+          job: { role: 'Assembly and test (AT) engineers', does: 'Process engineers own the grind, saw, attach, bond and mold steps; test engineers own the handler, sockets and final-test program, and chase every part lost between sort and final test.' },
+          steps: [
+            {
+              tag: 'CONCEPT', head: 'A good die is not a product yet',
+              body: ['Sort says which dies work. <b>Assembly</b> turns them into parts you can solder: back-grind the wafer thin, dice it on tape, pick the passing dies by the wafer map, attach each to a leadframe or substrate, connect it with wire bonds or flip-chip bumps, and seal it in mold compound. Then the part is <b>tested again</b>.'],
+            },
+            {
+              tag: 'DATA', head: 'The wafer map is the hand-off',
+              body: ['Assembly does not re-test dies: the pick-and-place reads the sort map and picks only the passing bins. Each part keeps a link back to its lot, wafer and x, y, often through an ID fused into the die. When a part fails later, that link is how engineers find its sort data, its chambers and its neighbours on the wafer.'],
+              note: 'In this lab the hand-off is the STDF part record from sort: x, y and bin for every die.',
+            },
+            {
+              tag: 'CONCEPT', head: 'Final test catches what sort could not',
+              body: ['A handler places each package in a socket on the load board and the tester runs the final program, usually at temperature. It finds damage from assembly (a cracked die, an open or shorted bond) and sorts good parts into <b>speed or power bins</b>. Memory and high-reliability parts may also get <b>burn-in</b> to shake out early failures.'],
+            },
+            {
+              tag: 'WHY', head: 'Why sort works so hard to be right',
+              body: ['Every die that fails only at final test has already been paid for: grinding, dicing, bonding, the package. So the economics push tests to the cheapest point that can catch the fault. The gap between sort yield and final-test yield is watched closely; a sudden rise points at either assembly or a test that is missing at sort.'],
+              note: 'That is the "known good die" problem: for chips stacked in one package, a single bad die scraps the whole stack, so sort has to be nearly perfect.',
             },
           ],
         },
