@@ -1,31 +1,85 @@
-/* test/build3d.test.js — the 3D transistor must follow the lab's own process order.
- * The scene itself needs WebGL, so this checks its data: the stages are the engine's
- * steps in the engine's order, and every lesson that shows the scene opens on a stage. */
+/* test/build3d.test.js — the 3D scenes must match the course and the engine.
+ * The scenes need WebGL, so this checks their data: stage lists are well formed, the
+ * transistor follows the engine's process order, and every lesson that shows a 3D figure
+ * has exactly one scene and opens on a real stage of it. */
 const test = require('node:test');
 const assert = require('node:assert');
-const B = require('../js/build3d.js');
+const fs = require('fs'), path = require('path');
 const { STEPS } = require('../engine/sim.js');
 require('../js/content.js');
 const { LESSONS } = globalThis.FABLAB;
 
-test('stages follow the engine\'s process steps, in order', () => {
-  const engine = STEPS.map(s => s.id).filter(id => id !== 'START');
-  const scene = B.STAGES.filter(s => s.step).map(s => s.step);
-  assert.deepStrictEqual(scene, engine);
-  assert.strictEqual(B.STAGES[0].id, 'BARE');
-  for (const s of B.STAGES) assert.ok(s.title && s.short && s.text.length > 60, `${s.id} is described`);
+const DIR = path.join(__dirname, '..', 'js', 'scenes3d');
+const SCENES = fs.readdirSync(DIR).filter(f => f.endsWith('.js')).map(f => require(path.join(DIR, f)));
+
+test('every scene is well formed', () => {
+  assert.ok(SCENES.length >= 1);
+  for (const s of SCENES) {
+    assert.ok(s.id && s.stages.length >= 3, `${s.id}: has stages`);
+    const ids = s.stages.map(x => x.id);
+    assert.strictEqual(new Set(ids).size, ids.length, `${s.id}: stage ids unique`);
+    for (const st of s.stages) assert.ok(st.title && st.short && st.text.length > 60, `${s.id}/${st.id} is described`);
+    for (const [lid, st] of Object.entries(s.lessons)) assert.ok(ids.includes(st), `${s.id}: ${lid} → ${st} exists`);
+  }
 });
 
-test('every lesson that shows the 3D scene opens on a real stage', () => {
+test('the transistor follows the engine\'s process steps, in order', () => {
+  const t = SCENES.find(s => s.id === 'transistor');
+  assert.deepStrictEqual(t.stages.filter(s => s.step).map(s => s.step), STEPS.map(s => s.id).filter(id => id !== 'START'));
+  assert.strictEqual(t.stages[0].id, 'BARE');
+});
+
+test('every lesson with a 3D figure has exactly one scene, and every scene lesson uses it', () => {
   const uses = LESSONS.filter(l => l.figure === 'build3d' || l.steps.some(s => s.figure === 'build3d')).map(l => l.id).sort();
-  assert.deepStrictEqual(uses, Object.keys(B.LESSON_STAGE).sort(), 'the mapping and the course agree');
-  for (const [lid, st] of Object.entries(B.LESSON_STAGE)) assert.ok(B.indexOf(st) >= 0, `${lid} → ${st}`);
+  const mapped = SCENES.flatMap(s => Object.keys(s.lessons)).sort();
+  assert.deepStrictEqual(mapped, [...new Set(mapped)].sort(), 'no lesson claimed by two scenes');
+  assert.deepStrictEqual(uses, mapped);
 });
 
 test('the three.js bundle is vendored with its licence', () => {
-  const fs = require('fs'), path = require('path');
   const dir = path.join(__dirname, '..', 'vendor', 'three');
   assert.ok(fs.existsSync(path.join(dir, 'LICENSE')));
-  const head = fs.readFileSync(path.join(dir, 'fab-three.min.js'), 'utf8').slice(0, 200);
-  assert.match(head, /three\.js .*MIT/);
+  assert.match(fs.readFileSync(path.join(dir, 'fab-three.min.js'), 'utf8').slice(0, 200), /three\.js .*MIT/);
+});
+
+test('the prober scene: its step plan covers every die once, and its caption quotes the plan', () => {
+  const P = SCENES.find(s => s.id === 'probe');
+  const { DIES } = require('../engine/sim.js');
+  const plan = P.plan(DIES);
+  const flat = plan.flat();
+  assert.strictEqual(flat.length, DIES.length, 'every die tested');
+  assert.strictEqual(new Set(flat).size, DIES.length, 'no die tested twice');
+  assert.ok(plan.every(g => g.length >= 1 && g.length <= P.SITES), 'at most one die per site');
+  // each touchdown is neighbouring dies in one row, so they sit under neighbouring sites
+  for (const g of plan) {
+    const is = g.map(k => DIES[k].i).sort((a, b) => a - b);
+    assert.ok(g.every(k => DIES[k].j === DIES[g[0]].j), 'one row');
+    assert.strictEqual(is[is.length - 1] - is[0], is.length - 1, 'contiguous');
+  }
+  const step = P.stages.find(s => s.id === 'STEP').text;
+  assert.match(step, new RegExp(`${plan.length} touchdowns`));
+  assert.match(step, new RegExp(`${Math.ceil(DIES.length / P.SITES)} that ${DIES.length} ÷ ${P.SITES}`));
+});
+
+test('the prober scene tests a real simulated wafer with defect fails on it', () => {
+  const P = SCENES.find(s => s.id === 'probe');
+  const F = require('../engine/sim.js');
+  const sim = F.createSim({ seed: P.SEED }); sim.setFault('particles', true);
+  for (let n = 0; n < 3000 && !sim.state.sorted.length; n += 10) sim.run(10);
+  const lot = sim.state.lots.find(l => l.id === sim.state.sorted[0].lot);
+  const bins = lot.wafers[0].dies.map(d => d.bin);
+  assert.strictEqual(bins.length, F.DIES.length);
+  assert.ok(bins.filter(b => b === 5).length >= 3, 'particle defects show as bin 5, as the caption says');
+  assert.ok(bins.filter(b => b === 1).length / bins.length > 0.8, 'mostly passing');
+});
+
+test('the DRAM scene: faults sit in the main array and the repair labels name them', () => {
+  const D = SCENES.find(s => s.id === 'dram');
+  assert.ok(D.STUCK.r < D.ROWS && D.STUCK.c < D.COLS && D.BAD_ROW < D.ROWS);
+  assert.notStrictEqual(D.STUCK.r, D.BAD_ROW, 'two separate faults');
+  const src = require('fs').readFileSync(require('path').join(DIR, 'dram.js'), 'utf8');
+  assert.ok(src.includes(`Row ${D.BAD_ROW + 1} → spare row`) && src.includes(`Column ${D.STUCK.c + 1} → spare column`), 'labels count from 1');
+  // the stuck-at-0 cell must pass step 2's read of 0 and fail step 3's read of 1
+  const ids = D.stages.map(s => s.id);
+  assert.ok(ids.indexOf('R0W1') < ids.indexOf('R1W0'));
 });
