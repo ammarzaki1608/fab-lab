@@ -508,24 +508,29 @@
       lessons: [
         {
           id: 'test-phases', title: 'Six phases, six different jobs', figure: 'phases',
-          job: { role: 'Test and product engineers', does: 'Graduate roles often start in bring-up and characterisation; production test roles own the program through high-volume manufacturing.' },
+          job: { role: 'Product development and test engineers', does: 'Product development engineers work in bring-up and characterisation; test engineers own the production test program and floor through high-volume manufacturing.' },
           steps: [
             {
               tag: 'CONCEPT', head: 'A product has a life, not a step',
-              body: ['Everything before this chapter happens to one lot at a time. A <b>product</b> is different: it is designed once, brought to life once, characterised once, then manufactured five million times. Test engineers live across that whole arc — which is why two job adverts with the same words can be completely different jobs.'],
+              body: ['Everything before this chapter happens to one lot at a time. A <b>product</b> is different: it is designed once, brought to life once, characterised once, then manufactured millions of times. Test engineers work across that whole arc, which is why two job adverts with the same words can be completely different jobs.'],
             },
             {
-              tag: 'CONCEPT', head: 'The six phases, and who stands in each',
-              body: ['<b>Design</b> (RTL, scan insertion, DFT) → <b>bring-up</b> (first silicon, debug the patterns) → <b>characterisation</b> (shmoo, corners, guardbands) → <b>production test</b> (the test program that runs forever) → <b>ramp and HVM</b> (yield, excursions, cost) → <b>returns</b> (RMA, failure analysis, back to design).'],
-              note: 'A <b>graduate test / product engineering</b> role sits at bring-up and characterisation: validate test conditions, methodology and content on first silicon, analyse failures, optimise the patterns. A <b>production test engineering</b> role at a memory maker sits at production test and ramp: own the test program for HVM, cut test time, and mine the test data with AI/ML. Same vocabulary, opposite end of the timeline.',
+              tag: 'CONCEPT', head: 'The six phases, and the job title in each',
+              body: ['<b>Design</b>: design, verification and DFT engineers. <b>Bring-up</b>: post-silicon validation and product development engineers. <b>Characterise</b>: product development and product engineers. <b>Production test</b>: test program and test hardware engineers. <b>Ramp and volume</b>: test, product and yield engineers. <b>Returns</b>: failure analysis, quality and reliability engineers.'],
+              note: 'Titles change between companies; read the duties, not the title. At CPU and GPU makers, the entry role in bring-up and characterisation is often titled <b>Product Development Engineer</b>. A memory maker may split similar work between <b>Test Program Development</b> or <b>Test Solution</b> engineers, who write the programs, and <b>Test Engineers</b>, who run production test.',
             },
             {
               tag: 'DATA', head: 'What actually changes between them',
-              body: ['Bring-up answers <b>“does this design work at all, and under what conditions?”</b> — a handful of parts, thousands of measurements, no labels yet. Production test answers <b>“does this part work, in 4 seconds, for the next two years?”</b> — millions of parts, one verdict each, and a cost target per second.'],
+              body: ['Bring-up answers <b>“does this design work at all, and under what conditions?”</b> — a handful of parts, thousands of measurements, no labels yet. Production test answers <b>“does this part work, in a few seconds, for years in the field?”</b> — millions of parts, one verdict each, and a cost target per second.'],
             },
             {
               tag: 'WHY', head: 'Why the AI skills transfer, and why they do not transfer for free',
               body: ['Python, statistics and pattern recognition are the same. But bring-up data is <b>small, hand-labelled and non-stationary</b> (yesterday\'s part is a different design), while production data is <b>huge, unlabelled and drifting</b> (every part is nominally identical, and that is the trap). A model that shines on one is usually naive on the other.'],
+            },
+            {
+              figure: 'roles',
+              tag: 'CONCEPT', head: 'The whole map: who else works on the chip',
+              body: ['Test is one corner of a big building. Design engineers write the chip; the wafer fab\'s process, equipment and integration engineers make it; assembly engineers package it; quality and reliability engineers prove it lasts; and yield, data, industrial and automation engineers work across all of it. Tap any role in the map for what it does and the lesson that covers it.'],
             },
           ],
         },

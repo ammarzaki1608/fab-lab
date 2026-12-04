@@ -344,7 +344,7 @@
     const rng = mulberry32(hash('phases'));
     const names = o.names || ['DESIGN', 'BRING-UP', 'CHARACTERISE', 'PRODUCTION', 'RAMP', 'RETURNS'];
     const subs = o.subs || ['RTL · DFT', 'first silicon', 'shmoo', 'test program', 'yield', 'RMA · FA'];
-    const flags = o.flags || { 1: 'GRADUATE ROLE', 3: 'PRODUCTION ROLE' };
+    const flags = o.flags || {};
     const n = names.length;
     const pts = [];
     for (let i = 0; i < n; i++) pts.push(...corners(i * 1.72, 0, 0, 1.15, 1.15, 0.42 + i * 0.26));
@@ -369,6 +369,9 @@
     }
     label(ctx, w / 2, h - 8, 'one product, six phases — the same building, different jobs', null, { size: 10.5, weight: 500, color: MUTED, maxW: w - 30 });
   };
+
+  // the roles map is HTML (js/roles.js); without it, fall back to the phase steps
+  FIG.roles = (ctx, w, h, o) => FIG.phases(ctx, w, h, o);
 
   // an ATE: rack, probe card, 5-site wafer touch, and the data it leaves behind
   FIG.tester = (ctx, w, h, o = {}) => {

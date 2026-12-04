@@ -90,6 +90,8 @@
     wafer: 'One wafer, 188 dies. The map is the physics, seen from above.',
     twins: 'Twin chambers: same recipe, different machines.',
     chart: 'Control chart: limits from the process, not from the spec.',
+    phases: 'One product, six phases, and the job titles in each. Highlighted: the product development and test roles this chapter is about.',
+    roles: 'Every engineering role in the chain, grouped by where it works. Titles vary by company, so each card lists the other names.',
   };
   function figureKind() {
     const l = lesson();
@@ -100,7 +102,16 @@
     const fig = $('#figure'), box = $('#fig3d');
     const kind = figureKind();
     const cap = fig.parentElement.querySelector('.fig-cap');
-    const B = window.FabBuild3D;
+    const B = window.FabBuild3D, R = window.FabRoles, rbox = $('#figRoles');
+    if ((kind === 'phases' || kind === 'roles') && rbox && R) {
+      fig.hidden = true; if (box) { box.hidden = true; if (B) B.hide(); }
+      rbox.hidden = false;
+      const titleOf = id => (window.FABLAB.LESSONS.find(x => x.id === id) || { title: id }).title;
+      R.render(rbox, { view: kind === 'roles' ? 'areas' : 'phases', lessonTitle: titleOf, highlight: ['pde', 'tpe', 'te'] });
+      if (cap) cap.textContent = (caps || CAPS)[kind] || '';
+      return;
+    }
+    if (rbox) rbox.hidden = true;
     if (kind === 'build3d' && box && B && B.supported()) {
       fig.hidden = true;
       const fail = () => { box.hidden = true; fig.hidden = false; Iso.draw(fig, kind, {}); if (cap) cap.textContent = (caps || CAPS).layers; };
