@@ -27,7 +27,7 @@ You do not have to read the course to use the instrument: the header carries two
 
 ```
 python3 serve.py 8092 .    # course at /, simulator at /sim/
-npm test                   # 81 tests: course, figures, engine invariants, handoff links, test plan
+npm test                   # 84 tests: course, figures, engine invariants, handoff links, test plan
 ```
 
 `serve.py` is a static server that adds `Cache-Control: no-store`, so edits show up on
@@ -63,6 +63,7 @@ js/scenes3d/*      the 3D scenes: transistor, wafer (wafer, die, lot, FOUP), pro
                    etch (chamber cutaway), logic (CPU scan + binning)
 vendor/three/      a minified subset of three.js (MIT) — rebuild with tools/build-three.sh
 js/content.js      the course: COURSE + 26 LESSONS, each a list of steps
+js/roles.js        the roles map: ~27 engineering roles by product phase and by area
 js/lab.js          hash router, sidebar, step panel, live demos, tone switcher
 js/handoff.js      the link contract: lesson step <-> simulator scenario
 engine/sim.js      the process engine — the only copy in the tree
@@ -121,6 +122,14 @@ own step; the step buttons jump anywhere and ▶ plays the whole sequence.
 
 three.js is loaded only on those lessons (about 140 KB compressed). Without WebGL they fall
 back to the 2D figures.
+
+## Roles map
+
+Lesson 19 (Six phases, six different jobs) opens on a map of engineering roles instead of a
+picture. Two views: along a product's life (design → bring-up → characterise → production test
+→ ramp → returns) and across the industry (design, wafer fab, product and test, assembly,
+quality, across the factory). Tapping a role shows what it does, its other titles, and the
+lesson that covers it. Titles vary by company, so the map names roles, not employers.
 
 ## Keeping it readable
 

@@ -213,8 +213,8 @@ test('chapter 06 quotes the test-program numbers the module actually runs', () =
   const prog = ch.lessons.find(l => l.id === 'test-program').steps.flatMap(s => s.body).join(' ');
   assert.ok(prog.toLowerCase().includes(order.toLowerCase()), `lesson quotes the program order: ${order}`);
   // both roles named, and named in the phase they actually sit in
-  assert.match(ch.lessons[0].steps[1].note, /graduate test \/ product engineering/i);
-  assert.match(ch.lessons[0].steps[1].note, /production test engineering/i);
+  assert.match(ch.lessons[0].steps[1].note, /Product Development Engineer/);
+  assert.match(ch.lessons[0].steps[1].note, /run production test/i);
   // the chapter is about roles, not about one employer: no company is named anywhere in it
   assert.doesNotMatch(text, /\bAMD\b|Micron|Intel\b|TSMC|Samsung\b|Infineon|GlobalFoundries/);
 });
