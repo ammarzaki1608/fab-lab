@@ -205,9 +205,9 @@
     const kEdge = rate > 0 ? edge / rate : 0;
     const kCentre = rate > 0 ? centre / rate : 0;
     const cand = [];
-    if (kEdge >= 1.6 && edge >= 0.05) cand.push({ kind: 'edge', k: kEdge, label: 'edge ring — handling or deposition' });
-    if (kCentre >= 1.6 && centre >= 0.05) cand.push({ kind: 'centre', k: kCentre, label: 'centre blob — process, not handling' });
-    if (clustered >= 0.4) cand.push({ kind: 'cluster', k: clustered / 0.4, label: 'clustered — mechanical or particles' });
+    if (kEdge >= 1.6 && edge >= 0.05) cand.push({ kind: 'edge', k: kEdge, label: 'edge ring — radial process (etch, film, polish)' });
+    if (kCentre >= 1.6 && centre >= 0.05) cand.push({ kind: 'centre', k: kCentre, label: 'centre cluster — chamber or gas flow (e.g. particles)' });
+    if (clustered >= 0.4) cand.push({ kind: 'cluster', k: clustered / 0.4, label: 'clustered — scratches or particles' });
     cand.sort((a, b) => b.k - a.k);
     const kind = cand.length ? cand[0].kind : 'random';
     const label = cand.length ? cand[0].label : 'random defects';
