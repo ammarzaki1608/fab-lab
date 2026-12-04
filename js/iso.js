@@ -466,6 +466,10 @@
     label(ctx, R - 46, ly - 1, 'fails', null, { size: 9.5, color: MUTED, align: 'left' });
   };
 
+  // 'build3d' is the 3D transistor (build3d.js); where WebGL is missing it falls back to the
+  // 2D stack, so every lesson that asks for it still gets a picture.
+  FIG.build3d = (ctx, w, h, opts) => FIG.layers(ctx, w, h, opts);
+
   function draw(canvas, kind, opts = {}) {
     const dpr = Math.min(2, root.devicePixelRatio || 1);
     // never trust a zero-sized layout (hidden pane, headless browser): fall back to the parent

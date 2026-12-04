@@ -97,10 +97,19 @@
     return (s && s.figure) || l.figure || 'wafer';
   }
   function drawFigure(caps) {
-    const fig = $('#figure');
+    const fig = $('#figure'), box = $('#fig3d');
     const kind = figureKind();
-    Iso.draw(fig, kind, {});
     const cap = fig.parentElement.querySelector('.fig-cap');
+    const B = window.FabBuild3D;
+    if (kind === 'build3d' && box && B && B.supported()) {
+      fig.hidden = true;
+      const fail = () => { box.hidden = true; fig.hidden = false; Iso.draw(fig, kind, {}); if (cap) cap.textContent = (caps || CAPS).layers; };
+      B.show(box, { lessonId: lesson().id, onCaption: st => { if (cap) cap.textContent = st.text; } }).catch(fail);
+      return;
+    }
+    if (box) { box.hidden = true; if (B) B.hide(); }
+    fig.hidden = false;
+    Iso.draw(fig, kind, {});
     if (cap) cap.textContent = (caps || CAPS)[kind] || '';
   }
 
