@@ -108,3 +108,17 @@ test('the package scene starts from the prober\'s wafer, and fails stay on the t
   assert.strictEqual(Pk.SEED, P.SEED, 'same simulated wafer as the prober scene');
   assert.deepStrictEqual(Pk.stages.map(s => s.id), ['MAP', 'GRIND', 'SAW', 'PICK', 'ATTACH', 'BOND', 'MOLD', 'FINAL']);
 });
+
+test('the logic scene: the fault fails one bit, and the speed bin follows from the slowest enabled core', () => {
+  const L = SCENES.find(s => s.id === 'logic');
+  assert.ok(L.FAULT.chain < L.CHAINS && L.FAULT.flop < L.FLOPS && L.FAULT.chain > 0, 'fault sits between two chains');
+  assert.strictEqual(L.enabled.filter(Boolean).length, 6, 'a 6-core part after harvest');
+  assert.ok(!L.enabled[L.BAD_CORE] && !L.enabled[L.SPARE_OFF]);
+  const slow = Math.min(...L.FMAX.filter((f, i) => L.enabled[i]));
+  assert.strictEqual(L.slowest, slow);
+  assert.ok(slow < L.SKUS[0].ghz && slow >= L.SKUS[1].ghz, 'lands in the second model, as the caption says');
+  const unload = L.stages.find(s => s.id === 'UNLOAD').text;
+  assert.match(unload, new RegExp(`chain ${L.FAULT.chain + 1}, flop ${L.FAULT.flop + 1}`));
+  const harvest = L.stages.find(s => s.id === 'HARVEST').text;
+  assert.match(harvest, new RegExp(`core ${L.BAD_CORE + 1} off, and core ${L.SPARE_OFF + 1}`));
+});

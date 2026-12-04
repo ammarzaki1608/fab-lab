@@ -40,7 +40,7 @@
           steps: [
             {
               tag: 'CONCEPT', head: 'The unit of work is a lot, not a wafer',
-              body: ['Wafers travel in a sealed plastic box called a <b>FOUP</b>, 25 wafers at a time. That box is the <b>lot</b>. From that moment until the wafer is cut, the 25 wafers stay together and share one history: one route, one set of recipes, one record.'],
+              body: ['Wafers travel in a sealed plastic box called a <b>FOUP</b>, 25 wafers at a time. That box is the <b>lot</b>. From then until the wafer is cut, the 25 wafers normally stay together and share one history: one route, one set of recipes, one record. Real fabs sometimes split a lot (to hold a few wafers, or run an experiment on some) and merge it again later.'],
             },
             {
               tag: 'DATA', head: 'What the factory actually tracks',
@@ -50,7 +50,7 @@
             },
             {
               tag: 'CONCEPT', head: 'Only the wafers move inside',
-              body: ['The FOUP docks at the tool\'s <b>load port</b>. A robot takes one wafer out, sends it through a load lock into vacuum, processes it, and puts it back in the same slot. The box never opens in the open air of the fab — that is the whole point of the box.'],
+              body: ['The FOUP docks at the tool\'s <b>load port</b>. A robot in a sealed, filtered enclosure takes one wafer out, passes it through a load lock if the tool runs in vacuum, processes it, and puts it back in the same slot. The box never opens in the open air of the fab — that is the whole point of the box.'],
             },
             {
               tag: 'WHY', head: 'Why 25?',
@@ -79,7 +79,7 @@
             {
               tag: 'TRY', head: 'Feel the difference',
               go: {"label": "Run it: one bad furnace, watch WIP climb", "fault": "furnaceDrift", "speed": 7, "tab": "step"},
-              body: ['In fab-sim, set the speed to 7 and watch the WIP counter. Then inject a fault on one furnace: lots pile up behind it, WIP climbs, and cycle time follows — the same failure mode as a real bottleneck.'],
+              body: ['In fab-sim, set the speed to 7 and watch the WIP counter. Then inject furnaceDrift: lots start failing the oxide control chart, MES puts each one on hold for an engineer, and WIP creeps up while they wait. Holds are one way a process fault turns into cycle time; a tool that is down or slow is the other.'],
             },
           ],
         },
@@ -104,7 +104,7 @@
             },
             {
               tag: 'CONCEPT', head: 'Temperature is exponential',
-              body: ['Oxidation kinetics (the Deal–Grove model) have Arrhenius-type rate constants, which the lab simplifies to <code>tox ≈ 10 · e^(0.0125 · (T − 900))</code>. Ten degrees too hot is not "a bit more oxide" — it is several percent, which is already outside spec. Small temperature errors become large thickness errors.'],
+              body: ['Oxidation kinetics (the Deal–Grove model) have Arrhenius-type rate constants, which the lab simplifies to <code>tox ≈ 10 · e^(0.0125 · (T − 900))</code>. Ten degrees too hot is not "a bit more oxide": in this formula it is about 13% more, far outside the ±5% spec. Small temperature errors become large thickness errors.'],
               note: 'That single exponent is why a drifting thermocouple is one of the most useful faults to study. Everything downstream — threshold voltage, leakage, yield — moves with it.',
             },
             {
@@ -245,7 +245,7 @@
             {
               tag: 'WHY', head: 'Sort is not the last test',
               body: ['After sort the wafer is diced and the good dies are packaged: <b>assembly</b>. The packaged part is tested again at <b>final test</b>, often at hot and cold temperature, because packaging can damage a good die and some faults only show at temperature. Many products also go through <b>burn-in</b> (stress at high voltage and temperature to remove early-life failures) and, increasingly, <b>system-level test</b> in a board that runs real software.'],
-              note: 'This lab stops at wafer sort. The back-end steps are where Assembly and Test sites, and their equipment and spares, come in.',
+              note: 'The simulator stops at wafer sort. The back end, where Assembly and Test sites and their equipment and spares come in, is walked through in the Assembly and final test lesson.',
             },
           ],
         },
@@ -425,8 +425,8 @@
             },
             {
               tag: 'DATA', head: 'Join the map to the traveler',
-              body: ['For each finished lot, look up which chamber ran each multi-chamber step (the traveler has it), then group yield by chamber. In this lab that table is the Chambers tab — and it names the bad chamber every time.'],
-              note: 'Run the lab\'s own check: inject etchSeason, wait 500 lots, compare ETCH-03A with ETCH-03B. The gap is one to three points, and it is unmistakable once split — invisible in the pooled number.',
+              body: ['For each finished lot, look up which chamber ran each multi-chamber step (the traveler has it), then group yield by chamber. In this lab that table is the Chambers tab. Careful: lots that ran chamber A at one step often ran the same path at the next steps too, so several chambers can look bad together. FDC and SPC tell you which one actually moved.'],
+              note: 'Run the lab\'s own check: inject etchSeason and run about two simulated days. ETCH-03A\'s lots fall far below ETCH-03B\'s, which stay near 99%; the pooled number only shows a smaller drop with no name on it. The chamber\'s next scheduled PM clears the fault, as a real clean would.',
             },
             {
               tag: 'CONCEPT', head: 'Why the good twin matters',
@@ -463,7 +463,7 @@
             },
             {
               tag: 'CONCEPT', head: 'Confirm with a second, independent signal',
-              body: ['Never close on one chart. Here: FDC says the chamber\'s bias drifted, SPC says the final CD walked, the map says the effect is radial (edge-heavy), and the traveler says the affected lots all came from one chamber. Four independent sources, one story.'],
+              body: ['Never close on one chart. Here: FDC says one etch chamber\'s RF trace left its band, SPC says the final CD walked, the map says the effect is radial (edge-heavy), and the traveler says the affected lots all came from one chamber. Four independent sources, one story.'],
               note: 'If your sources disagree, you have not found the cause yet — you have found a coincidence.',
             },
             {
@@ -483,7 +483,7 @@
             },
             {
               tag: 'DATA', head: 'The furnace case, in numbers',
-              body: ['Furnace thermocouple drifts: oxide grows, threshold voltage rises, and yield falls hard — there is no controller on this step to absorb it. <b>FDC</b> sees the soak temperature leave its envelope while the first lot is still inside. <b>SPC</b> sees the thickness when the lot is measured. Sort sees the yield only after the remaining eight steps.'],
+              body: ['Furnace thermocouple drifts: oxide grows, threshold voltage rises, and yield falls hard — there is no controller on this step to absorb it. <b>FDC</b> sees the soak temperature leave its envelope while the first lot is still inside. <b>SPC</b> sees the thickness when the lot is measured. Sort sees the yield only at the end, after seven more process steps.'],
             },
             {
               tag: 'CONCEPT', head: 'Each system has a different failure mode',
@@ -491,7 +491,7 @@
             },
             {
               tag: 'WHY', head: 'And a controller changes the argument',
-              body: ['Add R2R and the same furnace drift looks harmless in the output — until the correction saturates. So a mature fab watches <b>three</b> things: the trace, the measurement, and the correction the controller had to apply. The third is the earliest warning of all.'],
+              body: ['The furnace has no controller, but most steps do. Put the same kind of drift on a step with R2R (litho, etch, polish) and the output looks harmless — until the correction runs out of range. So a mature fab watches <b>three</b> things: the trace, the measurement, and the correction the controller had to apply. The third is the earliest warning of all.'],
             },
             {
               tag: 'TRY', head: 'Run the experiment',
@@ -536,7 +536,7 @@
             {
               figure: 'build3d',
               tag: 'CONCEPT', head: 'A probe card touches 5 dies at once',
-              body: ['At wafer sort the wafer sits on a stage under a <b>probe card</b>: one set of needles per die, so a <b>site</b> tests one die at a time and five sites test five dies in parallel. A 188-die wafer is 38 touches, not 188. Everything about test cost is really about that number.'],
+              body: ['At wafer sort the wafer sits on a stage under a <b>probe card</b>: one set of needles per die, so a <b>site</b> tests one die at a time and five sites test five dies in parallel. A 188-die wafer is 38 touchdowns at best, not 188; the 3D scene shows why it really takes 44. Everything about test cost is really about that number.'],
               note: 'Five sites is the lab\'s number. Logic probe cards typically test a few to a few dozen dies per touchdown; memory probe cards can contact hundreds at once, because memory tests are long.',
             },
             {
@@ -585,7 +585,7 @@
             {
               figure: 'build3d',
               tag: 'CONCEPT', head: 'Sort output is a table, not a picture',
-              body: ['The tester writes <b>STDF</b> (Standard Test Data Format), a binary log of records: lot and wafer headers, one result record per test per die, and one part record per die with its bins and x/y coordinates. Flatten it and you get one row per die, one column per test. A wafer is ~188 rows; a lot is ~4,700; a year of one product is billions. The wafer map is just that table, reshaped.'],
+              body: ['The tester writes <b>STDF</b> (Standard Test Data Format), a binary log of records: lot and wafer headers, one result record per test per die, and one part record per die with its bins and x/y coordinates. Flatten it and you get one row per die, one column per test. A wafer is ~188 rows; a lot is ~4,700; a year of one product is millions of rows and billions of measurements. The wafer map is just that table, reshaped.'],
             },
             {
               tag: 'DATA', head: 'The join is what makes it valuable',
@@ -599,6 +599,34 @@
               tag: 'TRY', head: 'Look at the same wafer three ways',
               go: {"label": "Open it: bins, then score", "tab": "test", "speed": 7, "amode": "score", "fault": "padScratch"},
               body: ['In the test floor, switch the map between <b>bins</b>, <b>score</b> (distance from the healthy centre) and <b>skipped</b> (what adaptive test let go). Same 188 dies, three completely different pictures — and only the third one is about money.'],
+            },
+          ],
+        },
+        {
+          id: 'logic-test', title: 'CPU and GPU test: scan, harvest, bin', figure: 'build3d',
+          job: { role: 'Product and test engineers (logic)', does: 'Own the scan and at-speed pattern sets, the speed and Vmin searches, and the rules that decide which cores are fused off and which model a die becomes.' },
+          steps: [
+            {
+              tag: 'CONCEPT', head: 'Scan turns the chip into shift registers',
+              body: ['A processor has billions of transistors behind a few thousand pins, so you cannot test the logic from the outside. <b>Design-for-test (DFT)</b> links the flip-flops into <b>scan chains</b>. In test mode the tester shifts a pattern into every flop, fires one functional clock to <b>capture</b> what the logic computes, then shifts the result out and compares every bit with the expected value.'],
+            },
+            {
+              tag: 'DATA', head: 'Patterns are generated, and graded by coverage',
+              body: ['ATPG software writes the patterns against <b>fault models</b>: <b>stuck-at</b> (a node fixed at 0 or 1) and <b>transition</b> faults (a node too slow, caught by an at-speed launch and capture). A pattern set is graded by <b>fault coverage</b>, usually aimed at 99% or more for stuck-at. On-chip compression lets thousands of patterns fit in a test time the business will pay for.'],
+              note: 'Coverage below 100% is a known gap: those faults can escape to customers. That is one reason logic parts also get system-level test, running real software.',
+            },
+            {
+              tag: 'CONCEPT', head: 'A failing bit points at a place',
+              body: ['Each mismatch is a chain and a flop position. <b>Scan diagnosis</b> traces back through the logic that feeds that flop and lists the places a defect could be, so failure analysis knows where to cut. The caches on the same die are memory: they run <b>memory BIST</b> on chip and are repaired with spare rows and columns, the same idea as DRAM repair.'],
+            },
+            {
+              tag: 'CONCEPT', head: 'Harvest the die, then bin it by speed',
+              body: ['A die with one bad core is not scrap: fuses switch the core off and the die is sold as a model with fewer cores, often with a good core switched off too so the count matches a standard model. Then an <b>Fmax</b> or <b>Vmin</b> search finds how fast each enabled core runs; the slowest one, plus power, decides which speed model the die becomes.'],
+              note: 'Sort measures speed and power; final test on the packaged part confirms the bin. One die design, harvested and binned, becomes a whole product family.',
+            },
+            {
+              tag: 'WHY', head: 'Memory test versus logic test',
+              body: ['Memory test writes and reads a regular array, and repairs it with spares. Logic test depends on DFT built in by the designers, on ATPG patterns and their coverage, and on speed and voltage searches; its "repair" is fusing off a core and selling a cheaper model. Job adverts mixing scan, ATPG, shmoo and binning are logic test jobs.'],
             },
           ],
         },
@@ -622,7 +650,7 @@
             {
               tag: 'WHY', head: 'The bitmap is the memory wafer map',
               body: ['Bitmap shapes point at causes, like wafer-map shapes do: a single bit is usually a defect in one cell, a whole failing row points at a wordline, a whole column at a bitline or sense amplifier, a block at a larger defect. And because repair hides defects from the final yield number, a rise in <b>spare usage</b> is the early warning — the memory version of watching the controller\'s correction.'],
-              note: 'The lab\'s engine models a logic-style die, so repair is not simulated here.',
+              note: 'The lab\'s engine models a logic-style die, so repair is shown in the 3D scene but not simulated in the data.',
             },
           ],
         },

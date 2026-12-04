@@ -23,9 +23,9 @@
   }
 
   const ADVICE = {
-    cluster: 'Fails touching each other are mechanical: a scratch from a sorter or a pad, or particles that landed together. Look at the handling steps and the CMP pad before you look at a recipe.',
-    edge: 'Edge-heavy fails are about the edge: clamp rings, deposition uniformity, handling at the wafer rim. A chamber problem usually shows as a ring, not a circle.',
-    centre: 'A centre blob is process, not handling: gas flow, spin-coat, or a hot spot. It is also the shape R2R controllers create when they chase a drifting chamber.',
+    cluster: 'Fails touching each other are local events: a scratch (an arc or a line) from a CMP pad or from handling, or particles that landed together. In this lab an arc is a CMP scratch and a tight spot near the centre is PECVD particles.',
+    edge: 'Edge-heavy fails usually come from radial process effects: etch, film deposition and polish are all least uniform at the rim, and clamps and edge handling add to it. In this lab an etch-chamber fault shows up as an edge ring.',
+    centre: 'A centre cluster points at something in the middle of the chamber: gas flow through the showerhead, or particles falling from above. Smooth centre-to-edge gradients are radial process effects instead, like temperature or film thickness.',
     random: 'No spatial structure and no adjacency: these are single-die mechanisms — a particle, a probe mark, a mask defect. Only a die-level test catches them.',
     clean: 'Nothing failed on this wafer. That is not the same as a good process — check that the fault list is empty and the yield tab agrees.',
   };

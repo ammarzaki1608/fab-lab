@@ -197,9 +197,9 @@ test('chapter 06 quotes the test-program numbers the module actually runs', () =
   const T = require('../sim/js/testplan.js');
   const ch = COURSE.find(c => c.no === '06');
   assert.ok(ch, 'chapter 06 exists');
-  assert.strictEqual(ch.lessons.length, 7);
+  assert.strictEqual(ch.lessons.length, 8);
   assert.deepStrictEqual(ch.lessons.map(l => l.id),
-    ['test-phases', 'test-program', 'first-silicon', 'test-data', 'memory-test', 'assembly-test', 'ai-in-test']);
+    ['test-phases', 'test-program', 'first-silicon', 'test-data', 'logic-test', 'memory-test', 'assembly-test', 'ai-in-test']);
   const text = ch.lessons.flatMap(l => l.steps.flatMap(s => s.body.concat(s.note || ''))).join(' ');
   assert.match(text, /37\.2 ms/, 'per-die program cost is quoted');
   assert.match(text, new RegExp(`188 × 37\\.2 ÷ 5`), 'the touches arithmetic is quoted');
