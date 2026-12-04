@@ -83,3 +83,28 @@ test('the DRAM scene: faults sit in the main array and the repair labels name th
   const ids = D.stages.map(s => s.id);
   assert.ok(ids.indexOf('R0W1') < ids.indexOf('R1W0'));
 });
+
+test('the etch scene quotes the engine\'s wear, PM and FDC numbers', () => {
+  const E = SCENES.find(s => s.id === 'etch');
+  const F = require('../engine/sim.js');
+  assert.strictEqual(E.PM_HOURS, F.PM_LIMIT.ETCH, 'PM at the engine\'s RF-hour limit');
+  const etch = F.STEPS.find(s => s.id === 'ETCH');
+  assert.match(etch.sensors[0], /RF reflected power/, 'the panel shows the engine\'s first etch sensor');
+  assert.deepStrictEqual(etch.tools, ['ETCH-03A', 'ETCH-03B']);
+  assert.strictEqual(F.FAULTS.etchSeason.tool, 'ETCH-03A');
+  const wear = E.stages.find(s => s.id === 'WEAR').text;
+  assert.match(wear, /10 \+ 0\.045 × RF-hours/);
+  assert.match(wear, new RegExp(`${E.BIAS(E.PM_HOURS).toFixed(1)} nm after ${E.PM_HOURS} hours`));
+  // normal wear stays inside the band; the fault leaves it on every sample
+  for (let i = 0; i < E.POINTS; i++) {
+    assert.ok(E.rf(i, 1, false) < E.BAND[1] && E.rf(i, 0, false) > E.BAND[0], `normal sample ${i} in band`);
+    assert.ok(E.rf(i, 1, true) > E.BAND[1], `faulty sample ${i} out of band`);
+  }
+  assert.ok(E.oes(E.ENDPOINT_AT - 1) - E.oes(E.ENDPOINT_AT + 3) > 0.4, 'the OES line drops at endpoint');
+});
+
+test('the package scene starts from the prober\'s wafer, and fails stay on the tape', () => {
+  const Pk = SCENES.find(s => s.id === 'package'), P = SCENES.find(s => s.id === 'probe');
+  assert.strictEqual(Pk.SEED, P.SEED, 'same simulated wafer as the prober scene');
+  assert.deepStrictEqual(Pk.stages.map(s => s.id), ['MAP', 'GRIND', 'SAW', 'PICK', 'ATTACH', 'BOND', 'MOLD', 'FINAL']);
+});

@@ -2,7 +2,7 @@
 
 **Live:** [course](https://ammarzaki1608.github.io/fab-lab/) · [instrument](https://ammarzaki1608.github.io/fab-lab/sim/)
 
-A semiconductor fab you can read at lesson speed and then open up and prod. 24 lessons,
+A semiconductor fab you can read at lesson speed and then open up and prod. 25 lessons,
 103 steps, 15 of them wired to a live scenario — put a fault into a running fab and watch
 it surface as an SPC point, an FDC alarm, a yield loss, and one guilty chamber. The last
 chapter is about the jobs that do that on purpose: product and test engineering, and the
@@ -12,7 +12,7 @@ No account, no backend, no build step: plain HTML, CSS and canvas, served as fil
 
 One tree, two surfaces on one simulation engine:
 
-- **Fab Lab** at `/` — a guided course: 24 lessons in 6 chapters, hand-drawn isometric
+- **Fab Lab** at `/` — a guided course: 25 lessons in 6 chapters, hand-drawn isometric
   figures, live demos, one idea per screen.
 - **FabSim** at `/sim/` — the instrument: live flow, SPC charts, chamber matching,
   wafer maps, the fab floor, a wafer-sort test floor, CSV export, and a **guided incident**
@@ -27,7 +27,7 @@ You do not have to read the course to use the instrument: the header carries two
 
 ```
 python3 serve.py 8092 .    # course at /, simulator at /sim/
-npm test                   # 71 tests: course, figures, engine invariants, handoff links, test plan
+npm test                   # 80 tests: course, figures, engine invariants, handoff links, test plan
 ```
 
 `serve.py` is a static server that adds `Cache-Control: no-store`, so edits show up on
@@ -59,9 +59,10 @@ index.html
 css/style.css      design tokens (3 tones), three-pane shell, figure frame
 js/iso.js          isometric canvas figures: pile, flow, wafer, twins, layers, chart, foup, phases, tester, shmoo
 js/build3d.js      the 3D viewer: loads three.js on demand, runs a scene's stages, labels, camera
-js/scenes3d/*      the 3D scenes: transistor, wafer (wafer, die, lot, FOUP), probe (wafer sort), dram
+js/scenes3d/*      the 3D scenes: transistor, wafer (wafer, die, lot, FOUP), probe (wafer sort), dram, package (assembly + final test),
+                   etch (chamber cutaway)
 vendor/three/      a minified subset of three.js (MIT) — rebuild with tools/build-three.sh
-js/content.js      the course: COURSE + 23 LESSONS, each a list of steps
+js/content.js      the course: COURSE + 25 LESSONS, each a list of steps
 js/lab.js          hash router, sidebar, step panel, live demos, tone switcher
 js/handoff.js      the link contract: lesson step <-> simulator scenario
 engine/sim.js      the process engine — the only copy in the tree
@@ -78,7 +79,8 @@ test/handoff.test.js   every scenario link names a real fault, tab and speed
 test/testplan.test.js  the test program: bins match the engine, skips save time, escapes counted
 test/incident.test.js  each guided case re-run: every clue the guide points at really appears
 test/build3d.test.js   3D scenes: transistor follows the engine's steps, prober plan covers every die,
-                       its wafer is a real simulated one, DRAM faults and repair labels agree, lessons map
+                       its wafer is a real simulated one, DRAM faults and repair labels agree, etch numbers match
+                       the engine (bias, PM limit, FDC sensor), lessons map
 sim/test/*.test.js     the engine's own behaviour and the floor geometry
 ```
 
@@ -104,7 +106,7 @@ one or two sentences on what they do — on the lesson's first step and as a chi
 
 ## 3D scenes
 
-Eleven lessons open on a 3D scene you can turn and step through. Each lesson animates its
+Fourteen lessons open on a 3D scene you can turn and step through. Each lesson animates its
 own step; the step buttons jump anywhere and ▶ plays the whole sequence.
 
 | scene | lessons | what it shows |
@@ -113,6 +115,8 @@ own step; the step buttons jump anywhere and ▶ plays the whole sequence.
 | Wafer and lot | Wafers, dies and lots | the engine's 188-die wafer, one die lifted out, 25 wafers into a FOUP, the FOUP onto the rail |
 | Wafer sort | A test program is a program; Every die is a row | a 5-site probe card, 44 touchdowns (not the ideal 38: rows don't divide by five), the bin map filling in — on a real simulated wafer with the particle fault |
 | DRAM | Memory sort | a cell array with a spare row and column, the first three March C- elements, a stuck-at-0 cell and a broken word line caught on the read of 1, the bitmap, repair, retest |
+| Assembly and final test | Assembly and final test | the prober's wafer back-ground and diced on tape, only passing dies picked by the sort map, die attach, wire bond, mold, then a handler socket and pass/fail trays |
+| Etch chamber | FDC; Chamber matching | a cut-open ICP chamber: gas in, plasma and bias, OES endpoint, the FDC sensors and an RF-reflected-power trace in its band, wall build-up over 60 RF-hours (bias 10 → 12.7 nm), PM, then ETCH-03A out of band next to a normal 03B |
 
 three.js is loaded only on those lessons (about 140 KB compressed). Without WebGL they fall
 back to the 2D figures.
