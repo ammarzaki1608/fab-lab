@@ -35,7 +35,7 @@
           ],
         },
         {
-          id: 'wafers-lots-foups', title: 'Wafers, dies and lots', figure: 'foup',
+          id: 'wafers-lots-foups', title: 'Wafers, dies and lots', figure: 'build3d',
           job: { role: 'Production supervisor', does: 'Runs a shift on the fab floor: knows where every lot is, which ones are late or on hold, and keeps the FOUPs moving.' },
           steps: [
             {
@@ -532,6 +532,7 @@
           job: { role: 'Test engineer', does: 'Writes and debugs the test program, orders the tests, and cuts test time without letting bad parts through.' },
           steps: [
             {
+              figure: 'build3d',
               tag: 'CONCEPT', head: 'A probe card touches 5 dies at once',
               body: ['At wafer sort the wafer sits on a stage under a <b>probe card</b>: one set of needles per die, so a <b>site</b> tests one die at a time and five sites test five dies in parallel. A 188-die wafer is 38 touches, not 188. Everything about test cost is really about that number.'],
               note: 'Five sites is the lab\'s number. Logic probe cards typically test a few to a few dozen dies per touchdown; memory probe cards can contact hundreds at once, because memory tests are long.',
@@ -580,6 +581,7 @@
           job: { role: 'Yield data and analytics engineer', does: 'Parses STDF from the testers, joins it to fab history, and builds the tables and dashboards everyone else reads.' },
           steps: [
             {
+              figure: 'build3d',
               tag: 'CONCEPT', head: 'Sort output is a table, not a picture',
               body: ['The tester writes <b>STDF</b> (Standard Test Data Format), a binary log of records: lot and wafer headers, one result record per test per die, and one part record per die with its bins and x/y coordinates. Flatten it and you get one row per die, one column per test. A wafer is ~188 rows; a lot is ~4,700; a year of one product is billions. The wafer map is just that table, reshaped.'],
             },
@@ -599,7 +601,7 @@
           ],
         },
         {
-          id: 'memory-test', title: 'Memory sort: test every cell, then repair', figure: 'wafer',
+          id: 'memory-test', title: 'Memory sort: test every cell, then repair', figure: 'build3d',
           job: { role: 'Memory test engineer', does: 'Owns the march patterns and retention tests, the repair analysis, and the trend of spare rows and columns used per die.' },
           steps: [
             {
