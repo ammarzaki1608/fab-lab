@@ -11,7 +11,7 @@
       no: '01', title: 'Foundations', blurb: 'What a fab is, and why it is a building full of plumbing.',
       lessons: [
         {
-          id: 'what-a-fab-does', title: 'What a fab actually does', figure: 'layers',
+          id: 'what-a-fab-does', title: 'What a fab actually does', figure: 'build3d',
           job: { role: 'Process integration engineer', does: 'Owns the whole stack of layers end to end: decides how the steps fit together, and is who the step owners call when a change in one step breaks another.' },
           steps: [
             {
@@ -90,7 +90,7 @@
       no: '02', title: 'The ten steps', blurb: 'One process at a time: what it does, what it measures, how it drifts.',
       lessons: [
         {
-          id: 'oxidation', title: 'Oxidation: growing glass', figure: 'layers',
+          id: 'oxidation', title: 'Oxidation: growing glass', figure: 'build3d',
           job: { role: 'Diffusion process engineer', does: 'Owns the furnaces: watches oxide thickness on SPC, qualifies recipe changes, and decides what happens to lots held for thickness.' },
           steps: [
             {
@@ -122,6 +122,7 @@
           job: { role: 'Lithography process engineer', does: 'Tunes dose and focus, owns the CD and overlay control charts, and looks after the run-to-run loop that adjusts the scanner.' },
           steps: [
             {
+              figure: 'build3d',
               tag: 'CONCEPT', head: 'Light through a mask, into a resist',
               body: ['Spin a light-sensitive resist onto the wafer, shine deep-UV light (193 nm in this lab) through a mask that carries the pattern, then develop. With a positive resist, where the light hit, the resist washes away. That resist is now a stencil for the next step.'],
             },
@@ -146,6 +147,7 @@
           job: { role: 'Etch process and equipment engineers', does: 'The process engineer owns the final gate length; the equipment engineer schedules chamber cleans (PMs) and matches chamber A to chamber B after each one.' },
           steps: [
             {
+              figure: 'build3d',
               tag: 'CONCEPT', head: 'Plasma removes what the resist does not protect',
               body: ['A reactive plasma eats the exposed material. Where resist remains, nothing happens. The resist pattern is transferred into the film — and, because the etch is not perfectly directional, the line also gets a little narrower than the resist was.'],
             },
@@ -173,6 +175,7 @@
           job: { role: 'Implant and thermal process engineer', does: 'Watches dose and sheet resistance, and requalifies the implanter after any beam or source work.' },
           steps: [
             {
+              figure: 'build3d',
               tag: 'CONCEPT', head: 'Fire ions into the silicon',
               body: ['Source and drain regions have to conduct, so dopant atoms are shot into the wafer at high energy. The implanter counts the dose as beam charge, in units of 10¹⁵ atoms/cm². Spec here is <b>5.0 ± 0.2</b>, a tight 4% window.'],
             },
@@ -191,7 +194,7 @@
           ],
         },
         {
-          id: 'deposit-polish', title: 'Deposition and polish', figure: 'layers',
+          id: 'deposit-polish', title: 'Deposition and polish', figure: 'build3d',
           job: { role: 'Thin films and CMP process engineer', does: 'Owns film thickness and polish rate, schedules pad changes, and chases particles and scratches with the defect team.' },
           steps: [
             {
@@ -217,6 +220,7 @@
           job: { role: 'Product and test engineers', does: 'Own the sort program and the bin definitions, and read the wafer maps that come off the prober every day.' },
           steps: [
             {
+              figure: 'build3d',
               tag: 'CONCEPT', head: 'Two electrical tests, two different questions',
               body: ['When the wafer leaves the fab it is tested twice. <b>WAT</b> (wafer acceptance test, also called PCM or E-test) probes small test structures in the scribe lines between dies, at a handful of sites per wafer: transistor threshold voltage, drive current, leakage, sheet and contact resistance. It asks <i>did the process run right?</i> <b>Wafer sort</b> (probe test) then touches every die and asks <i>does this product work?</i> Each die gets a verdict — a <b>bin</b>.'],
             },

@@ -58,6 +58,8 @@ then the number that makes it concrete, then what goes wrong. Two things keep it
 index.html
 css/style.css      design tokens (3 tones), three-pane shell, figure frame
 js/iso.js          isometric canvas figures: pile, flow, wafer, twins, layers, chart, foup, phases, tester, shmoo
+js/build3d.js      the 3D transistor: stages (data, tested) + a three.js viewer loaded on demand
+vendor/three/      a minified subset of three.js (MIT) — rebuild with tools/build-three.sh
 js/content.js      the course: COURSE + 23 LESSONS, each a list of steps
 js/lab.js          hash router, sidebar, step panel, live demos, tone switcher
 js/handoff.js      the link contract: lesson step <-> simulator scenario
@@ -74,6 +76,7 @@ test/engine.test.js    one engine, one copy, both apps point at it
 test/handoff.test.js   every scenario link names a real fault, tab and speed
 test/testplan.test.js  the test program: bins match the engine, skips save time, escapes counted
 test/incident.test.js  each guided case re-run: every clue the guide points at really appears
+test/build3d.test.js   the 3D stages follow the engine's step order; lessons open on a real stage
 sim/test/*.test.js     the engine's own behaviour and the floor geometry
 ```
 
@@ -96,6 +99,16 @@ and asserts every clue, so an engine change cannot silently break a lesson.
 
 The course also says, for each lesson, **who does this work in a real fab** — a role and
 one or two sentences on what they do — on the lesson's first step and as a chip by the title.
+
+## The 3D transistor
+
+Seven lessons open on a 3D cut-away of one transistor being built: bare silicon, then each
+of the lab's nine process steps in the engine's order — oxide grows, resist is exposed
+through a mask, etch cuts the gate, ions dope the source and drain, anneal activates them,
+dielectric covers it, CMP flattens it, contacts and metal wire it, probe needles test it.
+Each lesson animates its own step; the step buttons and ▶ Build replay the rest, and you can
+drag to turn it. It uses three.js, loaded only on those lessons (about 140 KB compressed),
+and falls back to the 2D layer drawing where WebGL is not available.
 
 ## Keeping it readable
 
