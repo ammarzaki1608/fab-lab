@@ -9,7 +9,7 @@
 
   const fmt = (v, n) => v.toLocaleString(undefined, { minimumFractionDigits: n || 0, maximumFractionDigits: n || 0 });
 
-  const st = { lotId: null, wafer: null, mode: 'bin', adaptive: false, thr: 1.6, built: false };
+  const st = { lotId: null, wafer: null, pickerLot: null, mode: 'bin', adaptive: false, thr: 1.6, built: false };
 
   function doneLots(S) { return (S.lots || []).filter(l => l.status === 'done' && l.wafers[0] && l.wafers[0].dies); }
   function wafersOf(lot) { return lot.wafers.map((w, i) => ({ w, i })).filter(x => x.w && x.w.dies); }
@@ -83,13 +83,7 @@
     const lots = doneLots(S);
     if (!st.lotId || !lots.find(l => l.id === st.lotId)) st.lotId = lots.length ? lots.at(-1).id : null;
     const lot = lots.find(l => l.id === st.lotId);
-    if (lot) {
-      const ws = wafersOf(lot);
-      /* start on the second wafer: the first has no earlier wafer to use as reference */
-      if (st.wafer == null || !ws.find(x => x.i === st.wafer)) st.wafer = ws.length > 1 ? ws[1].i : ws[0].i;
-      $('#ateW').innerHTML = ws.map(x => `<option value="${x.i}">${x.w.id}</option>`).join('');
-      $('#ateW').value = String(st.wafer);
-    }
+    if (lot) fillWafers(lot);
     $('#ateW').onchange = e => { st.wafer = +e.target.value; update(box, X); };
     $('#ateMode').onclick = e => {
       const m = e.target.dataset.m; if (!m) return;
@@ -111,6 +105,18 @@
     st.built = true;
   }
 
+  /* The wafer picker lists the wafers of one lot. Finished lots age out of the engine's
+   * window, so the lot on show can change after build(); refill the list whenever it does,
+   * or the picker keeps naming wafers of a lot that is no longer the one drawn. */
+  function fillWafers(lot) {
+    const ws = wafersOf(lot);
+    /* start on the second wafer: the first has no earlier wafer to use as reference */
+    if (st.wafer == null || !ws.find(x => x.i === st.wafer)) st.wafer = ws.length > 1 ? ws[1].i : ws[0].i;
+    $('#ateW').innerHTML = ws.map(x => `<option value="${x.i}">${x.w.id}</option>`).join('');
+    $('#ateW').value = String(st.wafer);
+    st.pickerLot = lot.id;
+  }
+
   function update(box, X) {
     const S = X.S, BINS = X.BINS, GRID = X.GRID;
     const lots = doneLots(S);
@@ -123,8 +129,11 @@
     if (!st.built) { build(box, X); return; }
     const lot = lots.find(l => l.id === st.lotId) || lots.at(-1);
     st.lotId = lot.id;
+    if (st.pickerLot !== lot.id) fillWafers(lot);
     const ws = wafersOf(lot);
     const cur = ws.find(x => x.i === st.wafer) || ws.at(-1);
+    st.wafer = cur.i;
+    if ($('#ateW').value !== String(cur.i)) $('#ateW').value = String(cur.i);
     const dies = cur.w.dies;
     // reference wafer: the one sorted just before this one in the same lot
     const refIdx = ws.findIndex(x => x.i === cur.i);
@@ -203,7 +212,7 @@
   root.FabTestUI = {
     configure,
     render(box, X) { if (!st.built) build(box, X); update(box, X); },
-    reset: () => { st.built = false; },
+    reset: () => { st.built = false; st.pickerLot = null; },
     state: st,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
