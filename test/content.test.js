@@ -197,9 +197,9 @@ test('chapter 06 quotes the test-program numbers the module actually runs', () =
   const T = require('../sim/js/testplan.js');
   const ch = COURSE.find(c => c.no === '06');
   assert.ok(ch, 'chapter 06 exists');
-  assert.strictEqual(ch.lessons.length, 11);
+  assert.strictEqual(ch.lessons.length, 14);
   assert.deepStrictEqual(ch.lessons.map(l => l.id),
-    ['test-phases', 'ate-basics', 'test-types', 'limits-bins', 'test-program', 'first-silicon', 'test-data', 'logic-test', 'memory-test', 'assembly-test', 'ai-in-test']);
+    ['test-phases', 'ate-basics', 'test-types', 'limits-bins', 'test-program', 'first-silicon', 'test-data', 'logic-test', 'dft', 'memory-test', 'assembly-test', 'slt', 'reliability', 'ai-in-test']);
   const text = ch.lessons.flatMap(l => l.steps.flatMap(s => s.body.concat(s.note || ''))).join(' ');
   assert.match(text, /37\.2 ms/, 'per-die program cost is quoted');
   assert.match(text, new RegExp(`188 × 37\\.2 ÷ 5`), 'the touches arithmetic is quoted');
@@ -226,4 +226,15 @@ test('every lesson says who does this work in a real fab', () => {
     assert.ok(typeof l.job.does === 'string' && l.job.does.length >= 40 && l.job.does.length <= 220, `${l.id}: does is one or two sentences`);
     assert.doesNotMatch(l.job.role + l.job.does, /\bAMD\b|Micron|Intel\b|TSMC|Samsung\b/, `${l.id}: roles, not employers`);
   }
+});
+
+test('the reliability lesson quotes the Arrhenius factor it claims', () => {
+  const l = LESSONS.find(x => x.id === 'reliability');
+  const text = l.steps.map(s => s.body.join(' ')).join(' ');
+  const k = 8.617e-5, Ea = 0.7, Tu = 55 + 273.15, Ts = 125 + 273.15;
+  const af = Math.exp(Ea / k * (1 / Tu - 1 / Ts));
+  assert.match(text, new RegExp(`about ${Math.round(af)} times`));
+  assert.match(text, new RegExp(`${Math.round(af)},000 hours`));
+  assert.match(text, /nine years/); assert.ok(Math.abs(1000 * af / 8760 - 9) < 0.5);
+  assert.match(text, /77 parts from each of 3 lots/);
 });

@@ -135,3 +135,15 @@ test('the tester-pin scene: continuity readings, levels and the AC search agree 
   const ac = P.stages.find(s => s.id === 'AC').text;
   assert.match(ac, new RegExp(`passes at ${P.lastPass} ns and fails at ${P.failAt} ns`));
 });
+
+test('the DFT scene: the JTAG port, the ring, compression and BIST agree with the captions', () => {
+  const D = SCENES.find(s => s.id === 'dft');
+  assert.deepStrictEqual(D.TAP_PINS, ['TCK', 'TMS', 'TDI', 'TDO']);
+  assert.strictEqual(D.IR.instr.length, D.IR.len);
+  assert.ok(D.RING.length >= 30 && D.OPEN_PIN >= 0 && D.OPEN_PIN < D.RING.length, 'a ring of cells with one open pin on it');
+  assert.ok(D.CHAINS > D.SCAN_IN && D.CHAINS > D.SCAN_OUT, 'more internal chains than scan pins');
+  assert.ok(D.MEM.failRow < D.MEM.rows && D.MEM.failCol < D.MEM.cols);
+  const tap = D.stages.find(s => s.id === 'TAP').text, comp = D.stages.find(s => s.id === 'COMPRESS').text;
+  assert.match(tap, new RegExp(`${D.IR.len} bits for ${D.IR.name}`));
+  assert.match(comp, new RegExp(`${D.SCAN_IN} scan-in pins.*${D.CHAINS} short internal chains.*${D.SCAN_OUT} pins`));
+});
