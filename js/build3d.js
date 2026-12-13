@@ -13,7 +13,7 @@
 (function (root) {
   'use strict';
   const doc = root.document;
-  const SRC = 'vendor/three/fab-three.min.js?v=1';
+  const SRC = 'vendor/three/fab-three.min.js?v=2';
   const DUR = 1700;
   const reduce = !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

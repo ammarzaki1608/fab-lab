@@ -90,6 +90,7 @@
     wafer: 'One wafer, 188 dies. The map is the physics, seen from above.',
     twins: 'Twin chambers: same recipe, different machines.',
     chart: 'Control chart: limits from the process, not from the spec.',
+    limits: 'One test across every die: the test limits sit inside the spec limits, and the guardband between them is the price of measurement error.',
     phases: 'One product, six phases, and the job titles in each. Highlighted: the product development and test roles this chapter is about.',
     roles: 'Every engineering role in the chain, grouped by where it works. Titles vary by company, so each card lists the other names.',
   };

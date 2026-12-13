@@ -321,6 +321,48 @@
     label(ctx, (x0 + x1) / 2, h - 12, 'FI CD, nm · lot sequence →', null, { size: 11, weight: 500, color: MUTED });
   };
 
+  // a test parameter's distribution: spec limits outside, test limits inside, the guardband between
+  FIG.limits = (ctx, w, h) => {
+    readTokens();
+    const rng = mulberry32(hash('limits'));
+    const x0 = 34, x1 = w - 34, y0 = 52, y1 = h - 46;
+    const lo = -4.2, hi = 4.2, X = v => x0 + (v - lo) / (hi - lo) * (x1 - x0);
+    const SPEC = [-3.5, 3.5], TEST = [-2.6, 2.6];
+    const pdf = v => 0.82 * Math.exp(-0.5 * (v / 1.3) ** 2);
+    const Y = d => y1 - d * (y1 - y0);
+    // guardband zones, then the fail tails
+    ctx.save();
+    ctx.fillStyle = CORAL; ctx.globalAlpha = 0.16;
+    [[SPEC[0], TEST[0]], [TEST[1], SPEC[1]]].forEach(([a, b]) => ctx.fillRect(X(a), y0, X(b) - X(a), y1 - y0));
+    ctx.globalAlpha = 0.08; ctx.fillStyle = INK;
+    [[lo, SPEC[0]], [SPEC[1], hi]].forEach(([a, b]) => ctx.fillRect(X(a), y0, X(b) - X(a), y1 - y0));
+    ctx.restore();
+    // histogram bars
+    const n = 34, bw = (x1 - x0) / n;
+    for (let i = 0; i < n; i++) {
+      const v = lo + (i + 0.5) * (hi - lo) / n, d = pdf(v) * (0.92 + rng() * 0.1);
+      const out = v < TEST[0] || v > TEST[1];
+      ctx.fillStyle = out ? CORAL : INK; ctx.globalAlpha = out ? 0.85 : 0.72;
+      ctx.fillRect(x0 + i * bw + 1, Y(Math.min(1, d)), bw - 2, y1 - Y(Math.min(1, d)));
+    }
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1.2; jline(ctx, rng, x0, y1, x1, y1, 0.3, 2);
+    // limit lines
+    const vline = (v, dash, color) => { ctx.save(); ctx.setLineDash(dash); ctx.strokeStyle = color; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(X(v), y0 - 6); ctx.lineTo(X(v), y1); ctx.stroke(); ctx.restore(); };
+    SPEC.forEach(v => vline(v, [5, 4], MUTED));
+    TEST.forEach(v => vline(v, [], CORAL));
+    const small = w < 420;
+    label(ctx, X(SPEC[0]), y0 - 12, small ? 'spec' : 'spec limit', null, { size: 10.5, weight: 600, color: MUTED });
+    label(ctx, X(SPEC[1]), y0 - 12, small ? 'spec' : 'spec limit', null, { size: 10.5, weight: 600, color: MUTED });
+    label(ctx, X(TEST[0]), y0 - 28, small ? 'test' : 'test limit', null, { size: 10.5, weight: 700, color: CORAL });
+    label(ctx, X(TEST[1]), y0 - 28, small ? 'test' : 'test limit', null, { size: 10.5, weight: 700, color: CORAL });
+    label(ctx, X(0), y0 + 2, small ? 'pass' : 'pass: inside the test limits', null, { size: 11, weight: 600, color: INK });
+    label(ctx, (X(TEST[1]) + X(SPEC[1])) / 2, y0 + 16, small ? 'GB' : 'guard-', null, { size: 10, weight: 700, color: CORAL });
+    label(ctx, (X(TEST[0]) + X(SPEC[0])) / 2, y0 + 16, small ? 'GB' : 'guard-', null, { size: 10, weight: 700, color: CORAL });
+    if (!small) [TEST[1], TEST[0]].forEach((t, i) => label(ctx, (X(t) + X(SPEC[1 - i])) / 2, y0 + 30, 'band', null, { size: 10, weight: 700, color: CORAL }));
+    label(ctx, (x0 + x1) / 2, h - 14, small ? 'measured value →' : 'one test\'s measured value, every die · guardband = good parts rejected for safety', null, { size: 11, weight: 500, color: MUTED });
+  };
+
   // one FOUP, with the wafers visible inside
   FIG.foup = (ctx, w, h) => {
     readTokens();

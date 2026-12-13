@@ -122,3 +122,16 @@ test('the logic scene: the fault fails one bit, and the speed bin follows from t
   const harvest = L.stages.find(s => s.id === 'HARVEST').text;
   assert.match(harvest, new RegExp(`core ${L.BAD_CORE + 1} off, and core ${L.SPARE_OFF + 1}`));
 });
+
+test('the tester-pin scene: continuity readings, levels and the AC search agree with the captions', () => {
+  const P = SCENES.find(s => s.id === 'pin'), L = P.LIM;
+  assert.ok(P.inWin(L.cont.good) && !P.inWin(L.cont.open) && !P.inWin(L.cont.short), 'good passes; open and short fail');
+  assert.ok(L.cont.good < 0 && L.cont.force < 0, 'pulling current out of the pin reads below ground');
+  assert.ok(Math.abs(L.leak.read) < L.leak.limit && L.idd.read < L.idd.limit, 'DC readings pass');
+  assert.ok(L.lvl.VOL < L.lvl.VOH && L.lvl.VIL < L.lvl.VOL && L.lvl.VOH < L.lvl.VIH, 'level order');
+  assert.strictEqual(P.VECTORS.length, P.EXPECT.length);
+  assert.ok(P.lastPass >= L.ac.tpd && P.failAt < L.ac.tpd && P.lastPass - P.failAt === L.ac.step, 'search brackets the delay');
+  assert.ok(L.ac.tpd < L.ac.spec && L.ac.strobe > L.ac.tpd, 'passes at the production strobe and inside spec');
+  const ac = P.stages.find(s => s.id === 'AC').text;
+  assert.match(ac, new RegExp(`passes at ${P.lastPass} ns and fails at ${P.failAt} ns`));
+});

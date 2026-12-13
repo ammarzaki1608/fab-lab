@@ -31,3 +31,17 @@ test('lesson 19 names real job titles, not "graduate role", and shows the map', 
   assert.doesNotMatch(JSON.stringify(ROLES), /\bAMD\b|Micron|Intel\b|TSMC|Samsung\b/, 'the map names roles, not employers');
   PHASES.forEach(p => assert.match(text, new RegExp(p.name.split(' ')[0], 'i'), p.name));
 });
+
+test('the whole site stays general: no employer or vendor is named anywhere', () => {
+  const fs = require('fs'), path = require('path');
+  const NAMES = /\b(AMD|Micron|Intel|TSMC|Samsung|Infineon|GlobalFoundries|NVIDIA|SK ?hynix|Qualcomm|Texas Instruments|ASML|Applied Materials|Lam Research|KLA|Teradyne|Advantest)\b/;
+  const ROOT = path.join(__dirname, '..');
+  const files = ['index.html', 'sim/index.html'];
+  for (const dir of ['js', 'js/scenes3d', 'sim/js', 'engine']) {
+    for (const f of fs.readdirSync(path.join(ROOT, dir))) if (f.endsWith('.js')) files.push(path.join(dir, f));
+  }
+  for (const f of files) {
+    const m = fs.readFileSync(path.join(ROOT, f), 'utf8').match(NAMES);
+    assert.ok(!m, `${f} names "${m && m[0]}"`);
+  }
+});

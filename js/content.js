@@ -535,6 +535,86 @@
           ],
         },
         {
+          id: 'ate-basics', title: 'The tester: force, measure, compare', figure: 'build3d',
+          job: { role: 'Test hardware and test program engineers', does: 'Hardware engineers design the probe cards and load boards that carry every channel to the chip; program engineers decide what each channel drives, measures and expects.' },
+          steps: [
+            {
+              tag: 'CONCEPT', head: 'ATE: an instrument rack that runs a program',
+              body: ['Automatic test equipment (<b>ATE</b>) is a mainframe, a <b>test head</b> full of instrument cards, and software that runs the test program. The test head docks onto a <b>prober</b> for wafers or a <b>handler</b> for packages. Between the tester and the chip sits the one part made for each product: a <b>probe card</b> for wafers, a <b>load board</b> with a socket for packages. The chip being tested is the <b>DUT</b>, the device under test.'],
+            },
+            {
+              tag: 'CONCEPT', head: 'One channel per pin',
+              body: ['Every signal pin gets its own channel: a <b>driver</b> that puts a high or low voltage (VIH, VIL) on the pin at a set time, a <b>comparator</b> that checks whether the pin is above VOH or below VOL at a set time (the <b>strobe</b>), and a <b>PMU</b> (precision measurement unit) for DC measurements. Relays connect one at a time. Power pins get a <b>device power supply</b> (DPS) that forces VDD and measures the supply current.'],
+            },
+            {
+              tag: 'DATA', head: 'Every DC measurement is force one thing, measure the other',
+              body: ['Force a current and measure the voltage (continuity, output levels), or force a voltage and measure the current (leakage, supply current). Each has a <b>clamp</b>, a limit on what the instrument will push, so a shorted pin cannot damage the part or the tester. Small currents need time to settle before they are read, and that waiting is a large share of test time.'],
+            },
+            {
+              tag: 'CONCEPT', head: 'Patterns are the tester\'s sheet music',
+              body: ['Functional tests are <b>vectors</b>: one row per clock cycle, one character per pin. <b>1</b>/<b>0</b> drive high or low, <b>H</b>/<b>L</b> expect high or low, <b>X</b> means do not care. A <b>timing set</b> says when in the cycle each edge is driven and when the comparator strobes; a <b>level set</b> says which voltages. A test is a pattern, plus timing, plus levels, plus limits.'],
+              note: 'Scan and memory tests are the same idea at scale: millions of vectors, written by ATPG software or by the tester\'s algorithmic pattern generator.',
+            },
+            {
+              tag: 'WHY', head: 'Why a data person needs to know this',
+              body: ['STDF records what the tester did. A parametric test writes a PTR with the measured value, its units and its limits; a functional test writes an FTR with pass or fail and, when it fails, the failing cycle and pins. Knowing what was forced and what was measured is how you read those numbers correctly, and how you spot a tester problem pretending to be a yield problem.'],
+            },
+          ],
+        },
+        {
+          id: 'test-types', title: 'Four kinds of test, cheapest first', figure: 'build3d',
+          job: { role: 'Test program engineers', does: 'Choose which tests the program runs, in what order and under what conditions, so it catches defects at the lowest test time.' },
+          steps: [
+            {
+              tag: 'CONCEPT', head: 'Continuity: is the needle on the pad?',
+              body: ['Every pin has <b>ESD protection diodes</b> to the supply rails. With the supplies held at 0 V, the PMU pulls about 100 µA out of the pin. The current can only come up from ground through the diode, so a good contact reads about one diode drop below ground, near −0.6 V. An <b>open</b> (no contact) runs to the clamp; a <b>short</b> reads near 0 V. It takes milliseconds and always runs first.'],
+              note: 'The same test is often repeated through the diode to VDD by forcing current into the pin instead.',
+            },
+            {
+              tag: 'DATA', head: 'DC parametric: leakage and supply current',
+              body: ['Force a pin high or low and measure the current leaking in (<b>IIH</b>, <b>IIL</b>), typically limited to around a microamp for a CMOS input. Check the output levels <b>VOH</b>/<b>VOL</b> while a load pulls current. On the supply, measure <b>IDDQ</b>, the current with the chip sitting still: a defect that bridges two nodes makes it jump. On the newest processes normal leakage is so large that IDDQ catches less, so it is used with care.'],
+            },
+            {
+              tag: 'CONCEPT', head: 'Functional: does it do the job?',
+              body: ['Apply patterns (scan, memory or functional) and compare every output at the strobe. One wrong bit fails the test, and the tester logs which cycle and which pin, which is where diagnosis starts. Functional tests catch most of the defects, and they take most of the test time.'],
+            },
+            {
+              tag: 'CONCEPT', head: 'AC: is it fast enough?',
+              body: ['Timing tests check propagation delay, setup and hold times, and the maximum frequency. In characterisation the tester <b>searches</b>: it moves an edge or the strobe in small steps until the result flips, which measures the real number. In production it checks once at the spec timing (<b>go/no-go</b>), because one check is much faster than a search.'],
+            },
+            {
+              tag: 'WHY', head: 'Why that order',
+              body: ['Continuity first, because a bad contact makes every later test fail for the wrong reason. DC tests next: they are quick, they find gross defects, and they stop a shorted part before it draws large currents. Functional and AC tests come last because they are the slowest. The lab\'s own program follows the same logic: continuity → Vt → Ioff → Idsat → scan.'],
+            },
+          ],
+        },
+        {
+          id: 'limits-bins', title: 'Limits, guardbands and bins', figure: 'limits',
+          job: { role: 'Test and product engineers', does: 'Set and defend the test limits, own the bin definitions, and decide what gets retested, so that both yield and outgoing quality are protected.' },
+          steps: [
+            {
+              tag: 'CONCEPT', head: 'The spec limit is the promise; the test limit is the check',
+              body: ['The <b>spec limit</b> in the datasheet is what the customer is promised, across voltage, temperature and the part\'s lifetime. The <b>test limit</b> is set tighter. The gap is the <b>guardband</b>, and it exists because the measurement has error, the test runs at one temperature, and parts drift as they age.'],
+            },
+            {
+              tag: 'DATA', head: 'The guardband costs yield, and noise sets its width',
+              body: ['Every part between the test limit and the spec limit was probably good, and it was rejected anyway. How wide the guardband must be depends on how repeatable the measurement is. A <b>gauge R&R</b> study measures the same parts many times on several testers; <b>correlation units</b> (known parts) check that testers agree. Halve the measurement noise and the guardband can shrink, and the yield comes back.'],
+            },
+            {
+              tag: 'CONCEPT', head: 'Soft bins say why; hard bins say where it goes',
+              body: ['Every failing test maps to a <b>soft bin</b> that names the reason: continuity, leakage, IDDQ, a scan failure. A program can have dozens or hundreds. Soft bins roll up into a few <b>hard bins</b>, the physical categories the prober or handler sorts into: pass, fail, and sometimes speed grades. STDF stores both for every part.'],
+            },
+            {
+              tag: 'CONCEPT', head: 'Stop on fail, continue on fail, and retest',
+              body: ['In production the program usually <b>stops at the first fail</b>: the part is already rejected, so further tests only cost time. In characterisation it <b>continues on fail</b>, to collect every measurement. Some fails, mostly contact problems, are <b>retested</b> to recover good parts, but the rules are strict: retesting until a part passes would hide real failures.'],
+            },
+            {
+              tag: 'WHY', head: 'Where the data skills come in',
+              body: ['Limits are statistics. Engineers track each test\'s <b>Cpk</b> against its limits, the <b>fail Pareto</b> by soft bin, and parameters drifting toward a limit before the yield moves. Spotting that a tester, not the product, caused a shift, by comparing testers, sites and probe cards, is daily work in production test.'],
+            },
+          ],
+        },
+        {
           id: 'test-program', title: 'A test program is a program', figure: 'tester',
           job: { role: 'Test engineer', does: 'Writes and debugs the test program, orders the tests, and cuts test time without letting bad parts through.' },
           steps: [
