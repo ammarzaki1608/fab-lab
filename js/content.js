@@ -716,6 +716,33 @@
           ],
         },
         {
+          id: 'dft', title: 'Design for test: built in, not bolted on', figure: 'build3d',
+          job: { role: 'DFT engineers and product development engineers', does: 'DFT engineers build scan, compression, JTAG and BIST into the design; product development engineers bring those features up on first silicon and turn them into production patterns.' },
+          steps: [
+            {
+              tag: 'CONCEPT', head: 'Testability has to be designed in',
+              body: ['A test needs two things: a way to set a node to a value (<b>controllability</b>) and a way to see what it did (<b>observability</b>). Deep inside a chip, neither comes for free. <b>Design for test</b> (DFT) adds hardware whose only job is testing: scan chains, a JTAG port, boundary scan, compression, and self-test engines. It costs area and design time, so how much to add is a design decision.'],
+            },
+            {
+              tag: 'CONCEPT', head: 'JTAG: a four-wire door into every chip',
+              body: ['The <b>IEEE 1149.1</b> standard (JTAG) gives chips the same small port: <b>TCK</b> (clock), <b>TMS</b> (mode select), <b>TDI</b> (data in) and <b>TDO</b> (data out). A small state machine, the <b>TAP controller</b>, first takes an instruction, then connects the chosen register between TDI and TDO. <b>Boundary scan</b> puts a cell beside every I/O pin, so the pins and the solder joints on a board can be tested without probes.'],
+              note: 'Later standards build on the same port: IEEE 1500 wraps the cores inside a large chip, and IEEE 1687 (IJTAG) reaches on-chip instruments such as sensors and BIST engines.',
+            },
+            {
+              tag: 'DATA', head: 'Compression: the same coverage, a fraction of the data',
+              body: ['Long scan chains are slow to shift and need huge tester memory. With <b>scan compression</b>, a few tester pins feed an on-chip <b>decompressor</b> that drives hundreds of short internal chains, and a <b>compactor</b> folds the outputs back onto a few pins. Test data and time drop by ten to a hundred times or more. The catch is unknown (<b>X</b>) values: one X can spoil a compacted output, so they have to be masked.'],
+            },
+            {
+              tag: 'CONCEPT', head: 'BIST: the chip tests itself',
+              body: ['<b>Memory BIST</b> puts a small controller beside the embedded memories. It runs march algorithms on every address at full speed and reports pass, fail and the failing addresses for repair. <b>Logic BIST</b> uses an <b>LFSR</b> to make pseudo-random patterns and a <b>MISR</b> to fold the answers into one signature to compare. Neither needs tester patterns, so both can also run every time the chip powers up, in a car for example.'],
+            },
+            {
+              tag: 'WHY', head: 'On the test floor, the tester mostly talks to DFT',
+              body: ['A production flow loads JTAG instructions to set up test modes, runs compressed scan, starts the BIST engines and reads their results. So the first test is a <b>chain test</b>: shift a known pattern straight through every chain, without a capture. If that fails, the DFT logic itself is broken, and no other scan result on that die can be trusted.'],
+            },
+          ],
+        },
+        {
           id: 'memory-test', title: 'Memory sort: test every cell, then repair', figure: 'build3d',
           job: { role: 'Memory test engineer', does: 'Owns the march patterns and retention tests, the repair analysis, and the trend of spare rows and columns used per die.' },
           steps: [
@@ -760,6 +787,57 @@
               tag: 'WHY', head: 'Why sort works so hard to be right',
               body: ['Every die that fails only at final test has already been paid for: grinding, dicing, bonding, the package. So the economics push tests to the cheapest point that can catch the fault. The gap between sort yield and final-test yield is watched closely; a sudden rise points at either assembly or a test that is missing at sort.'],
               note: 'That is the "known good die" problem: for chips stacked in one package, a single bad die scraps the whole stack, so sort has to be nearly perfect.',
+            },
+          ],
+        },
+        {
+          id: 'slt', title: 'System-level test: boot it and see', figure: 'escapes',
+          job: { role: 'Product development and test engineers', does: 'Build and run system-level test: the boards, the test content, and the analysis that moves what it catches into cheaper earlier tests.' },
+          steps: [
+            {
+              tag: 'CONCEPT', head: 'Some defects only show up running real software',
+              body: ['Scan and ATPG target modelled faults, one node at a time. Some failures are not like that: marginal timing on one path, noise on the power supply when many blocks switch at once, interactions with memory or firmware. <b>System-level test</b> (SLT) puts the packaged part on a board like the real product, boots it, and runs real workloads. A part that passes every structural test can still fail here.'],
+            },
+            {
+              tag: 'DATA', head: 'Escapes are counted in parts per million',
+              body: ['An <b>escape</b> is a bad part that passed every test and reached a customer. Outgoing quality is measured in <b>DPPM</b>, defective parts per million. Each test stage removes some of what the stage before it missed, so the escapes shrink at every step. Consumer products accept more than cars do; automotive customers push towards single-digit DPPM or lower.'],
+              note: 'The numbers in the figure are illustrative. Real figures depend on the product, the process and the customer, and companies guard them closely.',
+            },
+            {
+              tag: 'CONCEPT', head: 'The price: minutes, not seconds',
+              body: ['Sort and final test take seconds per part. SLT can take minutes, so it runs on racks with hundreds of sockets in parallel, and it still costs much more per part. That is why teams work to <b>shift left</b>: once SLT catches a new kind of failure, engineers look for a cheaper test at sort or final test (a new pattern, a tighter limit) that catches the same parts earlier.'],
+            },
+            {
+              tag: 'WHY', head: 'Shift-left is a data problem',
+              body: ['Each SLT failure can be traced back through its unit ID to its sort and final-test measurements. The question is: which earlier measurements, alone or together, would have flagged this part? That is a classic model on test data, with a very unbalanced dataset (few fails, millions of passes), and the cost of a missed fail is much higher than the cost of a false alarm.'],
+            },
+          ],
+        },
+        {
+          id: 'reliability', title: 'Reliability: will it still work in ten years?', figure: 'bathtub',
+          job: { role: 'Reliability and quality engineers', does: 'Plan and run burn-in and qualification stress tests, model failure rates over time, and decide whether a product is ready to ship.' },
+          steps: [
+            {
+              tag: 'CONCEPT', head: 'Passing today is not the same as lasting',
+              body: ['A part with a latent defect, a thin spot in an oxide or a weak contact, can pass every test and fail weeks later. Plotted over time, failure rates make a <b>bathtub curve</b>: many <b>early failures</b> from weak parts, then a long, low, flat <b>useful life</b>, then <b>wear-out</b> as mechanisms such as electromigration (metal atoms pushed along wires), oxide breakdown (TDDB) and transistor drift (BTI) build up.'],
+            },
+            {
+              tag: 'CONCEPT', head: 'Burn-in: age the weak parts on purpose',
+              body: ['<b>Burn-in</b> runs parts hot, at raised voltage, for hours, to push the weak ones through their early failures in the factory instead of at the customer. The parts are tested afterwards, and some systems test during burn-in. It is expensive (ovens, boards, hours of time), so as a process matures it is often reduced, sampled, or replaced by short voltage-stress screens at test.'],
+              note: 'Memory makers use burn-in heavily, which is why it appears in their test job adverts.',
+            },
+            {
+              tag: 'DATA', head: 'Acceleration: hours that stand in for years',
+              body: ['Most failure mechanisms speed up with temperature, following the <b>Arrhenius</b> relation: acceleration = exp[(Ea/k)·(1/T<sub>use</sub> − 1/T<sub>stress</sub>)], with temperatures in kelvin. With an activation energy Ea of 0.7 eV, running at 125 °C instead of 55 °C speeds failures up about 78 times. So 1,000 hours of stress stands in for about 78,000 hours, roughly nine years, in use.'],
+              note: 'Ea differs for each failure mechanism, and voltage adds its own acceleration, so real reliability models combine several factors.',
+            },
+            {
+              tag: 'CONCEPT', head: 'Qualification: prove it before it ships',
+              body: ['Before release, a product is <b>qualified</b> with stress tests defined by JEDEC standards, or by AEC-Q100 for cars. They include high-temperature operating life (<b>HTOL</b>, typically 1,000 hours at 125 °C), temperature cycling, humidity, and ESD and latch-up tests. A common HTOL plan is 77 parts from each of 3 lots, with zero failures allowed.'],
+            },
+            {
+              tag: 'WHY', head: 'Reliability data is survival data',
+              body: ['Reliability engineers work with failures over time, where most parts have not failed yet when the test stops (<b>censored data</b>). They fit <b>Weibull</b> distributions and report a <b>FIT</b> rate, failures per billion device-hours. It is a different kind of statistics from yield, and one where data skills are valued and scarce.'],
             },
           ],
         },

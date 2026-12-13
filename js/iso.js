@@ -363,6 +363,54 @@
     label(ctx, (x0 + x1) / 2, h - 14, small ? 'measured value →' : 'one test\'s measured value, every die · guardband = good parts rejected for safety', null, { size: 11, weight: 500, color: MUTED });
   };
 
+  // escapes: defective parts per million still in the population after each test stage
+  FIG.escapes = (ctx, w, h) => {
+    readTokens();
+    const rng = mulberry32(hash('escapes'));
+    const STAGES = [['Wafer sort', 4000, 'seconds'], ['Final test', 600, 'seconds'], ['System-level test', 120, 'minutes'], ['Customer', 20, '']];
+    const small = w < 420;
+    const x0 = 22, x1 = w - 22, y0 = 44, y1 = h - 64, cw = (x1 - x0) / STAGES.length;
+    const Y = v => y1 - Math.log10(v) / Math.log10(5000) * (y1 - y0);
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1.2; jline(ctx, rng, x0, y1, x1, y1, 0.3, 2);
+    STAGES.slice(0, 3).forEach(([name, dppm, time], i) => {
+      const cx = x0 + cw * (i + 0.5), bw = Math.min(70, cw * 0.46);
+      ctx.fillStyle = i === 2 ? CORAL : INK; ctx.globalAlpha = 0.8;
+      ctx.fillRect(cx - bw / 2, Y(dppm), bw, y1 - Y(dppm));
+      ctx.globalAlpha = 1;
+      label(ctx, cx, Y(dppm) - 8, small ? `${dppm}` : `${dppm} DPPM in`, null, { size: 11, weight: 700, color: INK });
+      label(ctx, cx, y1 + 18, name, small ? null : `${time} per part`, { size: small ? 10 : 11.5, weight: 700, maxW: cw - 6 });
+    });
+    const cx = x0 + cw * 3.5;
+    ctx.save(); ctx.setLineDash([4, 4]); ctx.strokeStyle = CORAL; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(cx - 26, Y(STAGES[3][1])); ctx.lineTo(cx + 26, Y(STAGES[3][1])); ctx.stroke(); ctx.restore();
+    label(ctx, cx, Y(STAGES[3][1]) - 8, small ? `${STAGES[3][1]}` : `${STAGES[3][1]} DPPM escape`, null, { size: 11, weight: 700, color: CORAL });
+    label(ctx, cx, y1 + 18, 'Customer', small ? null : 'DPPM at the customer', { size: small ? 10 : 11.5, weight: 700, maxW: cw - 6 });
+    label(ctx, (x0 + x1) / 2, 18, small ? 'bad parts per million, entering each stage' : 'defective parts per million entering each stage (illustrative, log scale)', null, { size: 11, weight: 500, color: MUTED });
+  };
+
+  // the bathtub curve: early failures, a long flat life, wear-out; burn-in spends the early part in the factory
+  FIG.bathtub = (ctx, w, h) => {
+    readTokens();
+    const rng = mulberry32(hash('bathtub'));
+    const small = w < 420;
+    const x0 = 34, x1 = w - 20, y0 = 40, y1 = h - 48;
+    const rate = u => 0.08 + 0.9 * Math.exp(-u / 0.06) + 0.75 * Math.exp((u - 1) / 0.09);
+    const X = u => x0 + u * (x1 - x0), Y = r => y1 - Math.min(1, r) * (y1 - y0);
+    const BI = 0.12;
+    ctx.save(); ctx.fillStyle = CORAL; ctx.globalAlpha = 0.14; ctx.fillRect(X(0), y0, X(BI) - X(0), y1 - y0); ctx.restore();
+    ctx.strokeStyle = LINE; ctx.lineWidth = 1.2;
+    jline(ctx, rng, x0, y1, x1, y1, 0.3, 2); jline(ctx, rng, x0, y1, x0, y0, 0.3, 2);
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.6; ctx.beginPath();
+    for (let i = 0; i <= 120; i++) { const u = i / 120; i ? ctx.lineTo(X(u), Y(rate(u))) : ctx.moveTo(X(u), Y(rate(u))); }
+    ctx.stroke();
+    label(ctx, X(BI / 2), y0 - 8, small ? 'burn-in' : 'burn-in', null, { size: 11, weight: 700, color: CORAL });
+    label(ctx, X(0.17), Y(0.62), small ? 'early' : 'early failures', small ? null : 'weak parts, latent defects', { size: 11.5, weight: 700, align: 'left' });
+    label(ctx, X(0.5), Y(0.08) - 14, small ? 'useful life' : 'useful life: low, steady rate', null, { size: 11.5, weight: 700 });
+    label(ctx, X(0.9), Y(0.62), 'wear-out', small ? null : 'EM, TDDB, BTI', { size: 11.5, weight: 700, align: 'right' });
+    label(ctx, (x0 + x1) / 2, h - 14, 'time in use →', null, { size: 11, weight: 500, color: MUTED });
+    label(ctx, X(BI) + 10, y0 - 22, '↑ failure rate', null, { size: 11, weight: 500, color: MUTED, align: 'left' });
+  };
+
   // one FOUP, with the wafers visible inside
   FIG.foup = (ctx, w, h) => {
     readTokens();
